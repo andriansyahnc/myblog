@@ -40,6 +40,9 @@ const MobileNav = () => {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const triggerButtonRef = useRef<HTMLButtonElement>(null)
 
+  // Focus returns to the trigger only after the menu was open, not on page load.
+  const wasOpenRef = useRef(false)
+
   const onToggleNav = () => {
     setNavShow((status) => {
       if (status) {
@@ -51,13 +54,15 @@ const MobileNav = () => {
     })
   }
 
-  // Close nav when route changes
+  // Manage focus, Escape and the Tab trap while the menu is open
   useEffect(() => {
     if (!navShow) {
-      triggerButtonRef.current?.focus()
+      if (wasOpenRef.current) triggerButtonRef.current?.focus()
+      wasOpenRef.current = false
       return
     }
 
+    wasOpenRef.current = true
     closeButtonRef.current?.focus()
 
     const panel = panelRef.current

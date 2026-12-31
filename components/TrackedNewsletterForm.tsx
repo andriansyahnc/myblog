@@ -67,7 +67,7 @@ export default function TrackedNewsletterForm({
             <span className="sr-only">Email address</span>
             <input
               autoComplete="email"
-              className="w-72 rounded-md border-gray-300 px-4 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary-600 dark:border-gray-700 dark:bg-gray-900"
+              className="w-full rounded-md border-gray-300 px-4 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary-600 dark:border-gray-700 dark:bg-gray-900 dark:placeholder:text-gray-400 sm:w-72"
               id="email-input"
               name="email"
               placeholder={subscribed ? "You're subscribed!" : 'Enter your email'}
@@ -80,10 +80,10 @@ export default function TrackedNewsletterForm({
         </div>
         <div className="mt-2 flex w-full rounded-md shadow-sm sm:ml-3 sm:mt-0">
           <button
-            className={`w-full rounded-md bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 font-medium text-white sm:py-0 ${
+            className={`w-full rounded-md bg-cyan-700 px-4 py-2 font-medium text-white sm:py-0 ${
               subscribed
                 ? 'cursor-default opacity-90'
-                : 'hover:from-cyan-600 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900'
+                : 'hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900'
             }`}
             type="submit"
             disabled={subscribed}

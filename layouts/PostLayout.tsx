@@ -188,7 +188,7 @@ export default function PostLayout({
 
                 {/* Title */}
                 <div className="text-center">
-                  <h1 className="bg-gradient-to-r from-cyan-500 to-blue-600 bg-clip-text text-3xl font-extrabold leading-tight tracking-tight text-transparent sm:text-4xl md:text-5xl md:leading-tight">
+                  <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl md:text-5xl md:leading-tight">
                     {title}
                   </h1>
                 </div>

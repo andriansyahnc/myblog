@@ -31,7 +31,7 @@ export default function AuthorLayout({ children, content }: Props) {
             </div>
           )}
           <div className="flex-1 text-center md:text-left">
-            <h1 className="bg-gradient-to-r from-cyan-500 to-blue-600 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent sm:text-5xl md:text-6xl">
+            <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 sm:text-5xl md:text-6xl">
               {name}
             </h1>
             <p className="mt-2 text-xl font-semibold text-cyan-600 dark:text-cyan-400">

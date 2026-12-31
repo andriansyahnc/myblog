@@ -1,0 +1,229 @@
+---
+title: 'KafkaJS: A Producer That Stays Stuck After the Broker Comes Back'
+date: '2027-01-01'
+summary: 'In kafkajs 2.2.4 a failed connect can close the socket of the next connect waiting in line. With SASL and a slow enough handshake, the producer stays stuck after the broker is healthy again. Reproduction against a real broker.'
+tags: ['kafka', 'nodejs', 'debugging']
+draft: false
+---
+
+A broker goes unreachable for ten seconds and comes back. A new producer connects to it and sends without trouble. The producer that was already running gets nothing through for the next minute:
+
+![Terminal output: the old producer sends zero messages for 60 seconds after the broker is back, while a new producer sends fine](/static/images/posts/kafkajs-producer-stuck/repro-run.png)
+
+The cause is in kafkajs 2.2.4, still the latest release on npm. It was reported in [tulios/kafkajs#1813](https://github.com/tulios/kafkajs/issues/1813), from a load test against a three-broker AWS MSK cluster.
+
+## One failed connect closes the next one's socket
+
+Each broker has a lock, so only one connect runs at a time. `Broker.connect()` releases that lock in its `finally` block. The caller cleans up after a failure in `BrokerPool.connectBroker`, which runs **after** the release:
+
+```js
+try {
+  await broker.connect()
+} catch (e) {
+  if (e.name === 'KafkaJSConnectionError' || e.type === 'ILLEGAL_SASL_STATE') {
+    await broker.disconnect()
+  }
+  // ...
+}
+```
+
+By then the next caller in line holds the lock and has opened a new socket on the same connection object. `disconnect()` calls `end()` on whatever socket is current, and that is the new one.
+
+The new attempt carries on. Its TLS handshake finishes, then it tries to send the SASL authentication request on a socket that was already ended. That fails with `write after end`, the lock goes to the next waiter, and the same cleanup closes that waiter's socket.
+
+Logging `created`, `end()`, the handshake and errors for every socket shows the loop, about ten seconds after the broker is back:
+
+```js
+// pass as `socketFactory` in the Kafka client options
+let seq = 0
+const socketFactory = (args) => {
+  const socket = require('kafkajs/src/network/socketFactory')()(args)
+  const say = (
+    (id) => (what) =>
+      console.log(`socket #${id}  ${what}`)
+  )(++seq)
+  say('created')
+  const end = socket.end.bind(socket)
+  socket.end = (...a) => (say('end() called'), end(...a))
+  socket.on('secureConnect', () => say('TLS handshake finished'))
+  socket.on('error', (e) => say(`error: ${e.message}`))
+  return socket
+}
+```
+
+![Socket log: each new socket has end() called right after creation, finishes its handshake, then fails with write after end](/static/images/posts/kafkajs-producer-stuck/socket-trace.png)
+
+## Reproduce it
+
+You need Docker, Node.js and `openssl`. This runs one Kafka 4.4.0 broker with SASL:
+
+```bash
+#!/bin/sh
+# One Kafka node with SASL/PLAIN on 127.0.0.1:19092. The broker advertises
+# localhost:9092, where repro.js runs its TLS proxy. Throwaway credentials.
+cat > jaas.conf <<'JAAS'
+KafkaServer {
+  org.apache.kafka.common.security.plain.PlainLoginModule required
+    username="demo" password="demo-only" user_demo="demo-only";
+};
+JAAS
+docker run -d --name kafkajs-repro -p 127.0.0.1:19092:9092 \
+  -v "$PWD/jaas.conf:/etc/kafka/jaas.conf:ro" \
+  -e KAFKA_OPTS=-Djava.security.auth.login.config=/etc/kafka/jaas.conf \
+  -e KAFKA_NODE_ID=1 -e KAFKA_PROCESS_ROLES=broker,controller \
+  -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093 \
+  -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER \
+  -e KAFKA_LISTENERS=SASL_PLAINTEXT://:9092,CONTROLLER://:9093 \
+  -e KAFKA_ADVERTISED_LISTENERS=SASL_PLAINTEXT://localhost:9092 \
+  -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,SASL_PLAINTEXT:SASL_PLAINTEXT \
+  -e KAFKA_INTER_BROKER_LISTENER_NAME=SASL_PLAINTEXT \
+  -e KAFKA_SASL_ENABLED_MECHANISMS=PLAIN \
+  -e KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL=PLAIN \
+  -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 \
+  apache/kafka:4.4.0
+
+until docker logs kafkajs-repro 2>&1 | grep -q 'Kafka Server started'; do sleep 2; done
+
+docker exec kafkajs-repro sh -c 'cat > /tmp/client.properties <<P
+security.protocol=SASL_PLAINTEXT
+sasl.mechanism=PLAIN
+sasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule required username="demo" password="demo-only";
+P
+/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --command-config /tmp/client.properties --create --topic orders --partitions 1'
+```
+
+The script below puts a small TLS proxy in front of the broker, for two reasons. It can make the broker unreachable in the way a restarting host often is: TCP connects, then silence. It can also delay the handshake, because localhost has none of the latency of a real network.
+
+```bash
+sh broker.sh
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout key.pem -out cert.pem \
+  -subj /CN=localhost -addext 'subjectAltName=DNS:localhost'
+npm i kafkajs@2.2.4
+node repro.js
+```
+
+```js
+// node repro.js
+// Run broker.sh first, and create cert.pem and key.pem.
+const fs = require('fs')
+const net = require('net')
+const tls = require('tls')
+const { Kafka, logLevel } = require('kafkajs')
+
+const OUTAGE_MS = 10000
+const SEND_EVERY_MS = Number(process.env.SEND_EVERY_MS || 200)
+// Extra time before the TLS handshake starts. Localhost has none; a real network does.
+const HANDSHAKE_MS = Number(process.env.HANDSHAKE_MS || 50)
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+// A TLS proxy in front of the broker. While `down` is true it accepts TCP
+// connections and then says nothing, like a host that stopped answering.
+let down = false
+const open = new Set()
+const cert = fs.readFileSync('cert.pem')
+const terminator = tls.createServer({ cert, key: fs.readFileSync('key.pem') }, (client) => {
+  const upstream = net.connect(19092, '127.0.0.1')
+  client.pipe(upstream).pipe(client)
+  client.on('error', () => upstream.destroy())
+  upstream.on('error', () => client.destroy())
+})
+terminator.on('tlsClientError', () => {})
+const proxy = net.createServer((socket) => {
+  open.add(socket)
+  socket.on('close', () => open.delete(socket))
+  socket.on('error', () => {})
+  if (!down) setTimeout(() => terminator.emit('connection', socket), HANDSHAKE_MS)
+})
+
+const client = () =>
+  new Kafka({
+    brokers: ['localhost:9092'],
+    ssl: { ca: [cert] },
+    sasl: { mechanism: 'plain', username: 'demo', password: 'demo-only' },
+    logLevel: logLevel.NOTHING,
+  })
+
+let ok = 0
+let failed = 0
+const errors = {}
+const t0 = Date.now()
+const report = (label) => {
+  const t = String(Math.round((Date.now() - t0) / 1000)).padStart(3)
+  console.log(
+    `t=${t}s  ok=${String(ok).padStart(3)}  failed=${String(failed).padStart(3)}  ${label}`
+  )
+  ok = failed = 0
+}
+
+async function main() {
+  await new Promise((r) => proxy.listen(9092, r))
+  const producer = client().producer()
+  await producer.connect()
+  const send = () =>
+    producer
+      .send({ topic: 'orders', messages: [{ value: 'x' }] })
+      .then(() => ok++)
+      .catch((e) => {
+        failed++
+        const key = (e.originalError || e).message.slice(0, 90)
+        errors[key] = (errors[key] || 0) + 1
+      })
+  const traffic = setInterval(send, SEND_EVERY_MS)
+
+  await sleep(5000)
+  report('healthy')
+
+  down = true
+  open.forEach((s) => s.destroy())
+  await sleep(OUTAGE_MS)
+  report('broker unreachable')
+  down = false
+
+  for (let i = 0; i < 6; i++) {
+    await sleep(10000)
+    report('broker is back')
+  }
+
+  const fresh = client().producer()
+  await fresh.connect()
+  await fresh.send({ topic: 'orders', messages: [{ value: 'fresh' }] })
+  console.log('        a NEW producer connects and sends fine')
+  await fresh.disconnect()
+
+  clearInterval(traffic)
+  await sleep(40000)
+  report('traffic stopped')
+  await send()
+  report('one send on the OLD producer')
+  console.log(errors)
+  process.exit(0)
+}
+main()
+```
+
+Node 24 also prints a `TimeoutNegativeWarning` from kafkajs. It is unrelated.
+
+In three runs with these settings, the old producer sent nothing while traffic continued. Most of its errors were `Connection error: write after end`. After the traffic stopped, the queue of waiting connects drained, mostly as failures, and it could send again.
+
+## When it happens and when it recovers
+
+The same ten second outage does not always trigger it. These are the other runs:
+
+| Setup                                   | Result after the broker is back                   |
+| --------------------------------------- | ------------------------------------------------- |
+| SASL, 50 ms handshake delay             | stuck                                             |
+| SASL, 300 ms delay                      | stuck, with `Timeout while acquiring lock` errors |
+| SASL, no added delay (`HANDSHAKE_MS=0`) | recovers                                          |
+| No SASL, 50 ms delay                    | recovers                                          |
+| SASL, 50 ms delay, no outage            | no problem                                        |
+
+**SASL matters** because it forces the new attempt to write to the socket before the connect is finished. Without it, a reconnect to a broker whose API versions are already cached sends nothing at that stage, so the chain broke in that run.
+
+**Latency matters** too. With no delay the same loop still runs, but each round takes about 2 ms and the queue empties. That is probably why a test on your laptop looks fine. A plain `docker restart` of the broker, with no proxy and no SASL, also recovered.
+
+## What to do about it
+
+- In your logs, look for `write after end` or `Timeout while acquiring lock` with `connect to broker` in the message, continuing after the brokers are healthy.
+- A producer created after the outage connected and sent in the runs above. Replacing a stuck producer is a possible workaround. The test sent one message through it, so try it under your own load first.
+- [PR #1814](https://github.com/tulios/kafkajs/pull/1814) proposes a fix: clean up the failed attempt while the lock is still held. It was open and unmerged on 1 January 2027, and it was not tested for this post.

@@ -14,7 +14,7 @@
   }
 
   .gradient-text {
-    @apply bg-gradient-to-r from-cyan-400 via-cyan-500 to-blue-500 bg-clip-text text-transparent;
+    @apply text-cyan-400;
   }
 
   .gradient-text-hover:hover {
@@ -77,23 +77,6 @@ input:-webkit-autofill:focus {
   display: inline-block;
   vertical-align: middle;
 }
-/* Tech Stack Marquee */
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-  .animate-marquee {
-    animation: marquee 28s linear infinite;
-  }
-  .animate-marquee:hover {
-    animation-play-state: paused;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -102,13 +85,6 @@ input:-webkit-autofill:focus {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .animate-marquee {
-    animation: none;
-    flex-wrap: wrap;
-    justify-content: center;
-    width: auto !important;
   }
 }
 

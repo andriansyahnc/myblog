@@ -1,25 +1,49 @@
 import { genPageMetadata } from 'app/seo'
 import type { Metadata } from 'next'
+import Link from '@/components/Link'
 import TrackedLink from '@/components/TrackedLink'
 import JsonLd from '@/components/seo/JsonLd'
 import siteMetadata from '@/data/siteMetadata'
 import { UMAMI_EVENTS } from '@/data/umamiEvents'
 import { SiNodedotjs, SiGo, SiTypescript } from 'react-icons/si'
-import { MdArchitecture, MdGroups, MdStream } from 'react-icons/md'
 
 export const metadata: Metadata = genPageMetadata({
   title: 'Hire Me',
   path: '/hire-me',
   description:
-    'Backend engineering consulting — microservices, APIs, Node.js, Go, TypeScript. 15+ years experience.',
+    'Integration and sync reviews, and backend consulting in Node.js, TypeScript and Go.',
 })
 
-// Proof points pulled from real engagements (see /about and /experience).
-const RESULTS = [
-  'Cut API response times by up to 80% on high-traffic services',
-  'Migrated critical services with zero downtime — no 3am emergencies',
-  'Led teams of 10+ engineers through complex, deadline-driven delivery',
-  'Built 25+ production microservices handling millions of requests',
+const CASES = [
+  {
+    where: 'Sophiie AI · 2026 to now',
+    problem: 'Syncing with job management tools under heavy load',
+    detail:
+      'Writes could be lost, duplicated or delayed, and concurrent webhook runs could deadlock the database. I hardened the sync against all of these.',
+  },
+  {
+    where: 'Sophiie AI · 2026 to now',
+    problem: 'Update processing that cost too much',
+    detail:
+      'I built the system from an early MVP, then re-engineered it to run about 6x cheaper with the same reliability.',
+  },
+  {
+    where: 'Moladin · 2023 to 2024',
+    problem: 'Dealer financing with no system yet',
+    detail:
+      'As engineering manager I directed 10 engineers who built the loan origination and loan management systems from scratch.',
+  },
+]
+
+const POSTS = [
+  {
+    slug: 'mysql2-named-placeholders-colon-in-comment',
+    title: 'A colon in a SQL comment that updates the wrong row',
+  },
+  {
+    slug: 'kafkajs-producer-stuck-after-broker-restart',
+    title: 'A Kafka producer that stays stuck after the broker comes back',
+  },
 ]
 
 const serviceSchema = {
@@ -27,7 +51,7 @@ const serviceSchema = {
   '@type': 'ProfessionalService',
   name: 'Backend Engineering Consulting — M Andriansyah Nurcahya (NC)',
   description:
-    'Backend engineering consulting: microservices and API design, system architecture review, and team/code review in Node.js, Go, and TypeScript.',
+    'Integration and sync reviews, API design, architecture and code reviews in Node.js, Go and TypeScript.',
   url: `${siteMetadata.siteUrl}/hire-me`,
   provider: {
     '@type': 'Person',
@@ -36,40 +60,6 @@ const serviceSchema = {
   },
   areaServed: 'Worldwide',
 }
-
-const SERVICES = [
-  {
-    icon: SiNodedotjs,
-    title: 'Microservices & API Design',
-    description:
-      'Build and scale distributed backends in Node.js, TypeScript, and Go. Event-driven architecture, Kafka, REST, and gRPC.',
-  },
-  {
-    icon: MdArchitecture,
-    title: 'System Architecture Review',
-    description:
-      'Audit your existing architecture, identify bottlenecks, and produce an actionable improvement roadmap.',
-  },
-  {
-    icon: MdStream,
-    title: 'Backend Consulting',
-    description:
-      'Hourly sessions to unblock your team — database design, performance issues, scaling strategy, or tricky implementation problems.',
-  },
-  {
-    icon: MdGroups,
-    title: 'Code & Team Review',
-    description:
-      'Deep-dive code reviews and engineering process improvements for teams wanting to level up quality and velocity.',
-  },
-]
-
-const STATS = [
-  { value: '15+', label: 'Years Experience' },
-  { value: '25+', label: 'Microservices Built' },
-  { value: '10', label: 'Team Size Led' },
-  { value: '180K+', label: 'Platform Users Supported' },
-]
 
 export default function HireMe() {
   return (
@@ -88,70 +78,59 @@ export default function HireMe() {
               Work With Me
             </h1>
             <p className="max-w-2xl text-lg leading-7 text-gray-600 dark:text-gray-400">
-              Backend engineer with 15+ years building distributed systems that scale. I help teams
-              ship reliable microservices, untangle gnarly architectures, and move faster with
-              confidence.
+              My main offer is an integration and sync review. If your system exchanges data with
+              other people&apos;s APIs, I go through how it writes, retries and recovers, and tell
+              you what can be lost, duplicated or delayed, and what to fix first.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               {[SiNodedotjs, SiGo, SiTypescript].map((Icon, i) => (
                 <Icon key={i} className="h-5 w-5 text-gray-500 dark:text-gray-400" />
               ))}
               <span className="text-sm text-gray-500 dark:text-gray-400">
-                Node.js · Go · TypeScript · MongoDB · Kafka · PostgreSQL
+                Node.js · TypeScript · Go · MongoDB · MySQL · Kafka
               </span>
             </div>
           </div>
         </div>
 
-        {/* Services */}
         <div className="py-10">
           <h2 className="mb-6 text-xl font-bold text-gray-900 dark:text-gray-100">
-            What I can help with
+            Work I have done
           </h2>
-          <div className="grid gap-6 sm:grid-cols-2">
-            {SERVICES.map((service) => (
-              <div
-                key={service.title}
-                className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md dark:border-gray-700 dark:bg-gray-800/50"
-              >
-                <service.icon className="mb-3 h-7 w-7 text-cyan-500" />
-                <h3 className="mb-2 font-semibold text-gray-900 dark:text-gray-100">
-                  {service.title}
+          <ul className="space-y-6">
+            {CASES.map((item) => (
+              <li key={item.problem}>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{item.where}</p>
+                <h3 className="mt-1 font-semibold text-gray-900 dark:text-gray-100">
+                  {item.problem}
                 </h3>
-                <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-                  {service.description}
+                <p className="mt-1 max-w-2xl leading-relaxed text-gray-600 dark:text-gray-400">
+                  {item.detail}
                 </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Proof / Selected results */}
-        <div className="py-10">
-          <h2 className="mb-6 text-xl font-bold text-gray-900 dark:text-gray-100">
-            Selected results
-          </h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {RESULTS.map((result) => (
-              <li
-                key={result}
-                className="flex items-start gap-3 rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800/40 dark:text-gray-300"
-              >
-                <span className="mt-0.5 text-cyan-500" aria-hidden="true">
-                  ✓
-                </span>
-                <span>{result}</span>
               </li>
             ))}
           </ul>
-          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {STATS.map((stat) => (
-              <div key={stat.label} className="text-center">
-                <div className="text-2xl font-extrabold text-cyan-500">{stat.value}</div>
-                <div className="text-xs text-gray-500 dark:text-gray-400">{stat.label}</div>
-              </div>
+        </div>
+
+        <div className="py-10">
+          <h2 className="mb-4 text-xl font-bold text-gray-900 dark:text-gray-100">
+            How I investigate
+          </h2>
+          <ul className="space-y-2">
+            {POSTS.map((post) => (
+              <li key={post.slug}>
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="text-cyan-600 underline underline-offset-2 hover:text-cyan-500 dark:text-cyan-400"
+                >
+                  {post.title}
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
+          <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">
+            I also take on API design, architecture reviews and code reviews.
+          </p>
         </div>
 
         {/* CTA */}

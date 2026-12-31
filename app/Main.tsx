@@ -72,8 +72,8 @@ export default function Home({ posts }: { posts: Post[] }) {
           .
         </p>
         <p className="mt-4 text-base leading-7 text-gray-400">
-          I&apos;m NC, a backend engineer and tech lead with 15+ years in distributed systems. I
-          write down what broke and how I fixed it. If yours is broken now,{' '}
+          I&apos;m NC, a backend engineer and tech lead with 15+ years in backend work. I write down
+          what broke and how I fixed it. If yours is broken now,{' '}
           <Link href="/hire-me" className={linkClass}>
             work with me
           </Link>

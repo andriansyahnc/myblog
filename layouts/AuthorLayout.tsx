@@ -53,7 +53,7 @@ export default function AuthorLayout({ children, content }: Props) {
               <a
                 href="/static/cv.pdf"
                 download="Andriansyah-CV.pdf"
-                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3 font-semibold text-white transition-all hover:shadow-lg hover:shadow-cyan-500/50 focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2"
+                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-700 to-blue-700 px-6 py-3 font-semibold text-white transition-all hover:shadow-lg hover:shadow-cyan-500/50 focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2"
               >
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path

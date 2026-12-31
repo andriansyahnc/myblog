@@ -99,7 +99,7 @@ export default function WorkTimeline() {
           return (
             <li key={group.company} className="relative flex gap-6 pl-12 md:pl-14">
               {/* Timeline dot */}
-              <div className="absolute left-0 top-0 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 text-xs font-bold text-white shadow-md shadow-cyan-500/30 md:h-10 md:w-10">
+              <div className="absolute left-0 top-0 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-700 to-blue-700 text-xs font-bold text-white shadow-md shadow-cyan-500/30 md:h-10 md:w-10">
                 {companies.length - index}
               </div>
 

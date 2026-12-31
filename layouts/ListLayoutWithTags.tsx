@@ -100,7 +100,7 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
               <span
                 key={page}
                 aria-current="page"
-                className="rounded-md bg-gradient-to-r from-cyan-500 to-blue-600 px-3 py-2 text-sm font-semibold text-white"
+                className="rounded-md bg-gradient-to-r from-cyan-700 to-blue-700 px-3 py-2 text-sm font-semibold text-white"
               >
                 {page}
               </span>
@@ -279,7 +279,7 @@ export default function ListLayoutWithTags({
           <div className="flex flex-wrap gap-4 pt-2">
             <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800/50">
               <div className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">
-                {filteredPosts.length}
+                {hasActiveFilters ? filteredPosts.length : posts.length}
               </div>
               <div className="text-sm text-gray-600 dark:text-gray-400">
                 {selectedTags.length > 0 || searchValue ? 'Filtered' : 'Total'}
@@ -382,7 +382,7 @@ export default function ListLayoutWithTags({
                       onClick={() => toggleTag(slug(t))}
                       className={`rounded-full px-3 py-1 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-1 dark:focus:ring-offset-gray-800 ${
                         selectedTags.includes(slug(t))
-                          ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md'
+                          ? 'bg-gradient-to-r from-cyan-700 to-blue-700 text-white shadow-md'
                           : 'border border-gray-300 bg-white text-gray-700 hover:border-cyan-500 hover:text-cyan-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:border-cyan-400 dark:hover:text-cyan-400'
                       }`}
                     >

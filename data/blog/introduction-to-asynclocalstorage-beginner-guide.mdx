@@ -3,7 +3,7 @@ title: 'AsyncLocalStorage in Node.js - Beginner Guide'
 tags: ['javascript', 'nodejs']
 summary: 'Learn how to use AsyncLocalStorage in Node.js to manage request-level context with practical, file-based examples.'
 date: '2025-08-18'
-lastmod: '2026-07-19'
+lastmod: '2027-01-01'
 draft: false
 ---
 
@@ -191,7 +191,7 @@ export function annotateActiveSpan() {
 }
 ```
 
-Since both your custom context and OpenTelemetry's active-span tracking ride on the same `AsyncLocalStorage` instance internally, calling this anywhere inside the request lifecycle reliably tags the current trace — no extra propagation logic needed.
+Your context and OpenTelemetry's live in separate `AsyncLocalStorage` instances, but both follow the same chain of async calls, so calling this anywhere inside the request lifecycle reliably tags the current trace — no extra propagation logic needed.
 
 ### Testing Code That Uses AsyncLocalStorage
 
@@ -233,5 +233,3 @@ Next time you build middleware-heavy apps, try AsyncLocalStorage for clean and c
 You can find a practical demo project that implements the concepts from this article at the following link:
 
 [AsyncLocalStorage Demo – Example Implementation](https://github.com/andriansyahnc/myblog-examples/tree/main/async-local-storage-example)
-
-For more coding tips and tutorials, check out other articles on [NC's Blog](http://nc-andriansyah.me).

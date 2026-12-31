@@ -111,7 +111,7 @@ export default function PostLayout({
   posts,
   children,
 }: LayoutProps) {
-  const { filePath, path, slug, date, title, tags, readingTime } = content
+  const { filePath, path, slug, date, lastmod, title, tags, readingTime } = content
   const basePath = path?.split('/')[0] || 'blog'
   const sectionLabel = basePath.charAt(0).toUpperCase() + basePath.slice(1)
 
@@ -151,6 +151,11 @@ export default function PostLayout({
                       {formatRelativeDate(date, siteMetadata.locale)}
                     </span>
                   </time>
+                  {lastmod && lastmod.slice(0, 10) !== date.slice(0, 10) && (
+                    <time dateTime={lastmod}>
+                      Updated {formatDate(lastmod, siteMetadata.locale)}
+                    </time>
+                  )}
                   {readingTime && (
                     <>
                       <span className="text-gray-300 dark:text-gray-600">•</span>

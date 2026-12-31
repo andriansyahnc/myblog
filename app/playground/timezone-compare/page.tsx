@@ -220,7 +220,7 @@ export default function TimezoneCompare() {
               <button
                 onClick={addTimezone}
                 disabled={!selectedCity || timezones.length >= MAX_CITIES}
-                className="rounded-md bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-2 font-medium text-white transition-all hover:from-cyan-600 hover:to-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-md bg-gradient-to-r from-cyan-700 to-blue-700 px-6 py-2 font-medium text-white transition-all hover:from-cyan-800 hover:to-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {timezones.length >= MAX_CITIES ? 'Limit Reached' : 'Add City'}
               </button>

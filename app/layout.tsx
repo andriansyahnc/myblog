@@ -12,8 +12,6 @@ import { Metadata } from 'next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { WebSiteSchema } from '@/components/seo/JsonLd'
 import Script from 'next/script'
-import UmamiDebugProbe from '@/components/UmamiDebugProbe'
-import UmamiDebugTestButton from '@/components/UmamiDebugTestButton'
 
 const space_grotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -70,7 +68,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const analyticsConfig = siteMetadata.analytics as AnalyticsConfig
   const umamiWebsiteId = analyticsConfig?.umamiAnalytics?.umamiWebsiteId
   const enableUmamiInDev = process.env.NEXT_PUBLIC_ENABLE_UMAMI_DEV === 'true'
-  const enableUmamiDebugButton = process.env.NEXT_PUBLIC_ENABLE_UMAMI_DEBUG === 'true'
 
   return (
     <html
@@ -95,8 +92,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to main content
         </a>
         <WebSiteSchema siteUrl={siteMetadata.siteUrl} name={siteMetadata.title} />
-        {enableUmamiDebugButton && <UmamiDebugProbe />}
-        {enableUmamiDebugButton && <UmamiDebugTestButton />}
         {process.env.NODE_ENV !== 'production' && enableUmamiInDev && umamiWebsiteId && (
           <Script
             id="umami-dev"

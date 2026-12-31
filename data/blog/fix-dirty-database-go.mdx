@@ -1,11 +1,15 @@
 ---
 title: 'How to Fix a Dirty Database Using a Go Script'
 date: '2024-09-24'
-lastmod: '2026-07-19'
+lastmod: '2027-01-01'
 summary: "Fix golang-migrate's 'Dirty database version N. Fix and force version.' error — what it actually means, how to find the right version to force, and a Go script (plus the CLI equivalent) to clear it."
 tags: ['golang', 'databases']
 draft: false
 ---
+
+**Short answer:** run `SELECT version, dirty FROM schema_migrations;`, finish or undo what the failed migration left behind, then run `migrate -path ./migrations -database "$DATABASE_URL" force <version>` with the version your schema now matches. `force` changes no tables; it only records the version and clears the flag.
+
+**If the very first migration failed and you undid it,** there is no earlier version to go back to. Force `-1`, which means "no migration applied": `go run fix_migration.go -version=-1` with the script below.
 
 ### "Dirty database version 1. Fix and force version."
 
@@ -167,5 +171,3 @@ Forcing a version fixes the immediate block, but a migration pipeline that hits 
 ### Conclusion
 
 `golang-migrate`'s dirty-state guard exists to stop you from making a bad situation worse — the fix isn't to bypass it, it's to actually resolve what the failed migration left behind, then tell the tool the schema is clean again. Diagnose the real state first, force the version second, and you're back to normal migrations without any guesswork about what's actually in your schema.
-
-For more coding tips and tutorials, check out other articles on [NC's Blog](http://nc-andriansyah.me).

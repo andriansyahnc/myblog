@@ -245,7 +245,7 @@ export default function ProjectsClient({ projects }: ProjectsClientProps) {
             </p>
           </div>
         ) : (
-          <div className="grid auto-rows-fr gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 md:auto-rows-fr md:grid-cols-2 lg:grid-cols-3">
             {filteredProjects.map((d) => (
               <Card
                 key={d.title}

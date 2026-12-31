@@ -1,6 +1,7 @@
 ---
 title: 'Git Tips for Newbies: Avoiding Common Mistakes and Simple Fixes'
 date: '2024-08-15'
+lastmod: '2027-01-01'
 tags: ['git']
 draft: false
 summary: 'Mastering Git can feel like unlocking a series of cryptic secrets. This guide helps you navigate common Git mistakes with simple fixes, transforming your Git experience from confusing to controlled and efficient.'
@@ -20,6 +21,8 @@ git commit --amend --no-edit
 ```
 
 This updates the most recent commit to include the newly added file, while keeping your original commit message intact.
+
+**Warning:** amending rewrites the commit. If you have already pushed it, you need `git push --force-with-lease`, so avoid this on a branch other people are working from. The same applies to the next fix.
 
 ### 2. Remove an Unwanted File from Your Latest Commit
 
@@ -82,5 +85,3 @@ git pull
 ```
 
 This commits your changes, enabling a smooth pull from the remote repository.
-
-For more coding tips and tutorials, check out other articles on [NC's Blog](http://nc-andriansyah.me).

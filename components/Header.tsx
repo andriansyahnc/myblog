@@ -12,7 +12,7 @@ const Header = () => {
           {/* Logo */}
           <Link href="/" aria-label={siteMetadata.headerTitle} className="group">
             {typeof siteMetadata.headerTitle === 'string' ? (
-              <div className="hidden text-xl font-bold transition-all sm:block sm:text-2xl">
+              <div className="text-base font-bold transition-all sm:text-2xl">
                 <span className="gradient-text inline-block transition-transform group-hover:scale-105">
                   {siteMetadata.headerTitle}
                 </span>

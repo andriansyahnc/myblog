@@ -17,15 +17,14 @@ export const metadata: Metadata = genPageMetadata({
 const CASES = [
   {
     where: 'Sophiie AI · 2026 to now',
-    problem: 'Syncing with job management tools under heavy load',
-    detail:
-      'Writes could be lost, duplicated or delayed, and concurrent webhook runs could deadlock the database. I hardened the sync against all of these.',
+    problem: 'JMS integrations',
+    detail: 'I am a software developer working on integrations with job management systems (JMS).',
   },
   {
-    where: 'Sophiie AI · 2026 to now',
-    problem: 'Update processing that cost too much',
+    where: 'Keller Williams · 2020 to 2026',
+    problem: 'A platform for about 200,000 real estate agents',
     detail:
-      'I built the system from an early MVP, then re-engineered it to run about 6x cheaper with the same reliability.',
+      'I built and maintained backend services for listings, communications and marketing: Node.js microservices behind a federated GraphQL layer.',
   },
   {
     where: 'Moladin · 2023 to 2024',

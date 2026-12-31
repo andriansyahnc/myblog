@@ -13,12 +13,10 @@ interface Project {
 
 const projectsData: Project[] = [
   {
-    title: 'Sophiie AI Integrations',
-    description: `Voice and text AI assistants for trades businesses. I lead the integrations with ServiceM8, Simpro, Jobber and Ascora, and I designed and am building the second-generation sync engine.`,
-    role: 'Software Engineer (Contract)',
+    title: 'Sophiie AI JMS Integrations',
+    description: `Voice and text AI assistants for trades businesses. I work on the integrations with job management systems (JMS).`,
+    role: 'Software Developer',
     period: '2026 - Present',
-    techStack: ['Redis', 'Turbo'],
-    impact: 'Re-engineered update processing to run about 6x cheaper',
     category: 'consulting',
     company: 'Sophiie AI',
   },

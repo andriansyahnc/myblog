@@ -20,7 +20,7 @@
     "@tailwindcss/typography": "^0.5.16",
     "@vercel/speed-insights": "^1.2.0",
     "autoprefixer": "^10.6.2",
-    "axios": "^1.21.0",
+    "axios": "^1.22.0",
     "contentlayer2": "0.5.8",
     "esbuild": "0.25.0",
     "github-slugger": "^2.0.0",

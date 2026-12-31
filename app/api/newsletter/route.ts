@@ -65,14 +65,23 @@ async function handler(request: NextRequest, context: { params: Promise<Record<s
   // from Pages Router — it needs the route context forwarded, not consumed.
   const response = await plinyHandler(request, context)
 
-  if (response.status >= 500) {
+  if (response.status < 400) return response
+
+  console.error(`newsletter: provider responded ${response.status}`)
+
+  // 400/409 is how a provider rejects a known address. Answer as for a new one,
+  // so the response does not reveal who is subscribed.
+  if (response.status === 400 || response.status === 409) {
     return NextResponse.json(
-      { error: 'Something went wrong subscribing you. Please try again later.' },
-      { status: response.status }
+      { message: 'Successfully subscribed to the newsletter' },
+      { status: 201 }
     )
   }
 
-  return response
+  return NextResponse.json(
+    { error: 'Something went wrong subscribing you. Please try again later.' },
+    { status: 502 }
+  )
 }
 
-export { handler as GET, handler as POST }
+export { handler as POST }

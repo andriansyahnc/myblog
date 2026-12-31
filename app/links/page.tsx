@@ -16,8 +16,8 @@ export const metadata: Metadata = genPageMetadata({
 // Primary destinations, shown as full-width buttons.
 const PRIMARY_LINKS = [
   { href: '/blog', label: '📝 Read the blog', target: 'blog' },
-  { href: '/hire-me', label: '🤝 Work with me', target: 'hire-me' },
-  { href: siteMetadata.booking, label: '📅 Book a 30-min call', target: 'booking' },
+  { href: '/hire-me', label: 'Work with me', target: 'hire-me' },
+  { href: siteMetadata.booking, label: 'Book a 30-min call', target: 'booking' },
 ]
 
 // A few flagship posts worth surfacing to first-time visitors.

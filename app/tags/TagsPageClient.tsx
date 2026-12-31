@@ -66,7 +66,7 @@ export default function TagsPageClient() {
       <div className="divide-y divide-gray-200 dark:divide-gray-700">
         <div className="space-y-2 pb-8 pt-6 md:space-y-5">
           <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Tags' }]} />
-          <h1 className="bg-gradient-to-r from-cyan-500 to-blue-600 bg-clip-text text-3xl font-extrabold leading-9 tracking-tight text-transparent sm:text-4xl sm:leading-10 md:text-6xl md:leading-14">
+          <h1 className="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14">
             Topics & Tags
           </h1>
           <p className="text-lg leading-7 text-gray-500 dark:text-gray-400">
@@ -77,14 +77,14 @@ export default function TagsPageClient() {
           {/* Stats */}
           <div className="flex flex-wrap gap-4 pt-4">
             <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
-              <span className="bg-gradient-to-r from-cyan-500 to-blue-600 bg-clip-text text-xl font-bold text-transparent">
+              <span className="text-xl font-bold text-gray-900 dark:text-gray-100">
                 {totalTags}
               </span>
               <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">Topics</span>
             </div>
             {sortedTags.length > 0 && sortedTags[0] && (
               <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
-                <span className="bg-gradient-to-r from-cyan-500 to-blue-600 bg-clip-text text-xl font-bold text-transparent">
+                <span className="text-xl font-bold text-gray-900 dark:text-gray-100">
                   {sortedTags[0]}
                 </span>
                 <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">

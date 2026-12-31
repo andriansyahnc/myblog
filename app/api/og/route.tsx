@@ -1,14 +1,19 @@
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
+import { allBlogs } from 'contentlayer/generated'
 
 // Generates a branded 1200x630 social-share card per post (title in the
 // query string) or a generic default when no title is given. Fixes a real
 // bug found while building this: siteMetadata.socialBanner pointed at
 // public/static/images/twitter-card.png, which doesn't exist — every
 // page's fallback OG/Twitter image was already broken (404).
+// Only published post titles are rendered, so nobody can put their own text on the owner's card.
+const POST_TITLES = new Set(allBlogs.filter((p) => p.draft !== true).map((p) => p.title))
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
-  const postTitle = searchParams.get('title')?.slice(0, 200)
+  const requested = searchParams.get('title')
+  const postTitle = requested && POST_TITLES.has(requested) ? requested : undefined
   const isDefault = !postTitle
   const title = postTitle || 'M Andriansyah Nurcahya (NC)'
   const byline = isDefault

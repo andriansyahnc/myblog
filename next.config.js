@@ -18,7 +18,8 @@ const ContentSecurityPolicy = `
   frame-src giscus.app;
   base-uri 'self';
   object-src 'none';
-  frame-ancestors 'self'
+  form-action 'self';
+  frame-ancestors 'none'
 `
 
 const securityHeaders = [

@@ -97,9 +97,18 @@ docker rm -f mysql2-repro
 
 ## Which versions are affected
 
-With `query()`, I got correct results on 3.16.3 and wrong ones on 3.17.0, 3.20.0, 3.22.0, 3.23.0 and 3.24.6. 3.25.0 is correct. Its changelog lists the change as [reading named placeholders with SQL Escaper](https://github.com/sidorares/node-mysql2/pull/4719), so both passes now agree.
+These are the results of the script above on MySQL 8.4, plus the same script with `db.execute()` in place of `db.query()`:
 
-Don't read "3.16 was fine" as advice to downgrade. When I ran the first case through `execute()`, 3.16.3 and 3.17.0 updated nothing, and 3.24.6 updated account 2.
+| mysql2                 | `query()`, both cases | `execute()`, name in comment |
+| ---------------------- | --------------------- | ---------------------------- |
+| 3.16.3                 | correct               | no row updated               |
+| 3.17.0, 3.20.0         | wrong                 | no row updated               |
+| 3.22.0, 3.23.0, 3.24.6 | wrong                 | account 2 updated            |
+| 3.25.0                 | correct               | correct                      |
+
+The `10:30` case behaves differently under `execute()`: every version before 3.25.0 in the table throws `Bind parameters must not contain undefined`, so at least you hear about it.
+
+Don't read "3.16 was fine with `query()`" as advice to downgrade. 3.25.0 is the version where both methods are correct. Its changelog lists the change as [reading named placeholders with SQL Escaper](https://github.com/sidorares/node-mysql2/pull/4719), so both passes now agree.
 
 The [original bug report](https://github.com/sidorares/node-mysql2/issues/4701) was still open when this was written, so don't go by its status.
 

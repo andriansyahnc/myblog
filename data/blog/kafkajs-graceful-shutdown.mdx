@@ -3,13 +3,15 @@ title: 'KafkaJS Graceful Shutdown: Ensuring a Clean Exit for Your Kafka Consumer
 tags: ['kafka', 'nodejs']
 summary: 'Learn how to implement a correct KafkaJS graceful shutdown — handling in-flight messages, shutdown timeouts, and consumer crashes — so your Kafka consumers exit cleanly without data loss.'
 date: '2024-10-01'
-lastmod: '2026-07-19'
+lastmod: '2027-01-01'
 draft: false
 ---
 
 ### KafkaJS Graceful Shutdown: Ensuring a Clean Exit for Your Kafka Consumers
 
 When building systems that rely on Kafka, ensuring a smooth shutdown process is essential. Abruptly terminating Kafka consumers can lead to data inconsistencies, uncommitted messages, and resource leakage. In this guide, we'll implement a graceful shutdown using KafkaJS that actually holds up in production — not just a `SIGTERM` handler that calls `disconnect()` and hopes for the best.
+
+> **Correction, 1 January 2027.** An earlier version of this post had an `eachBatch` example that could lose messages on shutdown. It also said `consumer.stop()` keeps group membership, and it used an `isShuttingDown` guard inside `eachMessage`. All three were wrong. If you copied the batch example, add `eachBatchAutoResolve: false`.
 
 #### Why Graceful Shutdown Matters
 
@@ -52,13 +54,9 @@ async function run() {
 
   await consumer.run({
     eachMessage: async ({ message }) => {
-      if (isShuttingDown) {
-        // A shutdown started while this message was queued. Skip picking
-        // up new work — the offset stays uncommitted, so it's redelivered
-        // to whichever consumer picks up the partition next.
-        return
-      }
-
+      // No "are we shutting down?" check here. disconnect() already stops
+      // KafkaJS from handing over more messages, and returning early would
+      // mark this one as processed.
       await processOrder(JSON.parse(message.value.toString()))
     },
   })
@@ -106,7 +104,7 @@ run().catch((error) => {
 
 #### Breaking Down the Code
 
-1. **`isShuttingDown` flag.** Set the moment a signal arrives, checked at the top of `eachMessage`. It stops the consumer from picking up _new_ work once shutdown has started — the message already in flight is unaffected.
+1. **`isShuttingDown` flag.** Only there so a second signal doesn't start a second shutdown. Don't check it inside `eachMessage`: when `eachMessage` returns, KafkaJS treats the message as done, whether or not you processed it.
 2. **`consumer.disconnect()` waits for you.** This is the part most guides get wrong by omission: KafkaJS's `disconnect()` does not abort an in-flight `eachMessage` (or `eachBatch`) call. It waits for the current invocation to finish, commits its offset, and only then closes the connection. You don't need to manually track "am I mid-message" — KafkaJS already does this for you.
 3. **The shutdown timeout is the safety net for the case above.** If your `eachMessage` handler is stuck — say, a downstream HTTP call with no timeout — `disconnect()` will wait for it _forever_. `Promise.race` against a timeout means a hung handler can't hang your deploys too; after 10 seconds you force-exit instead.
 4. **Signal handling.** `SIGTERM` (sent by orchestrators and process managers) and `SIGINT` (Ctrl+C locally) both route to the same `shutdown` function.
@@ -114,10 +112,11 @@ run().catch((error) => {
 
 #### Handling `eachBatch` Differently
 
-If you process messages in batches instead of one at a time, the shutdown story changes slightly. `eachBatch` gives you `resolveOffset`, `heartbeat`, `isRunning`, and `isStale` — use them:
+If you process messages in batches, you must set `eachBatchAutoResolve: false`. It defaults to `true`, which means KafkaJS marks the **whole batch** as done when your function returns, including the messages you skipped by breaking out of the loop. `eachBatch` gives you `resolveOffset`, `heartbeat`, `isRunning`, and `isStale` — use them:
 
 ```javascript
 await consumer.run({
+  eachBatchAutoResolve: false, // only what you resolve gets committed
   eachBatch: async ({ batch, resolveOffset, heartbeat, isRunning, isStale }) => {
     for (const message of batch.messages) {
       if (!isRunning() || isStale()) break
@@ -132,14 +131,25 @@ await consumer.run({
 
 Call `resolveOffset()` after _each_ message succeeds, not once at the end of the batch — if the process crashes partway through, you don't want to redeliver messages you'd already processed. `isRunning()`/`isStale()` let you bail out of a long batch loop early if a shutdown or rebalance has started. The same `consumer.disconnect()` behavior applies: it waits for the current `eachBatch` invocation to return before closing.
 
+I checked this against a Kafka 4.4.0 broker with kafkajs 2.2.4: five messages of 500 ms each in one batch, and `SIGTERM` while the second was being processed.
+
+| Setting                                | Processed | Committed offset | Result                              |
+| -------------------------------------- | --------- | ---------------- | ----------------------------------- |
+| default (`eachBatchAutoResolve: true`) | 0, 1      | 5                | messages 2, 3 and 4 are lost        |
+| `eachBatchAutoResolve: false`          | 0, 1      | 2                | messages 2, 3 and 4 are redelivered |
+
 #### `stop()` vs `disconnect()`
 
-KafkaJS actually gives you two ways to halt consumption, and picking the wrong one causes confusing behavior:
+`stop()` and `disconnect()` **both leave the consumer group**. `disconnect()` calls `stop()` and then closes the connections, so it is the one you want on process exit.
 
-- **`consumer.stop()`** pauses the run loop but keeps the consumer as a member of its consumer group. Use this if you want to temporarily halt processing (a feature flag, a maintenance window) without triggering a rebalance that reshuffles partitions to other consumers.
-- **`consumer.disconnect()`** stops the run loop _and_ leaves the consumer group entirely, closing the underlying connection. This is what you want on process exit — it immediately frees up the partitions for another consumer instance to pick up, rather than making the group wait out the session timeout.
+If you want to halt processing for a while without a rebalance, for a feature flag or a maintenance window, use `pause()` and later `resume()`:
 
-For a shutdown handler specifically, `disconnect()` is correct. Reach for `stop()` only if you need to pause without giving up group membership.
+```javascript
+consumer.pause([{ topic: 'orders' }]) // stays in the group
+consumer.resume([{ topic: 'orders' }])
+```
+
+In the same test setup the group had 1 member while running, 1 while paused and 0 after `stop()`.
 
 #### Common Mistakes to Avoid
 
@@ -147,7 +157,8 @@ A few anti-patterns that undermine an otherwise-correct shutdown handler:
 
 - **Calling `process.exit()` before `disconnect()` resolves.** This is the single most common mistake — it defeats the entire point. If you exit synchronously in the signal handler instead of awaiting the disconnect, KafkaJS never gets the chance to finish committing the in-flight message's offset.
 - **Only handling `SIGTERM`.** Local development sends `SIGINT` (Ctrl+C), not `SIGTERM`. A handler that only listens for one will behave correctly in production but hang or force-kill during local testing, which is exactly when you want to be validating the shutdown path.
-- **Forgetting the `isShuttingDown` guard in a multi-partition consumer.** With `partitionsConsumedConcurrently` set above 1, KafkaJS can invoke `eachMessage` for several partitions in parallel. Without the guard, a signal arriving mid-drain still lets _new_ concurrent invocations start picking up fresh messages before `disconnect()` actually closes the connection.
+- **Returning early from a handler to skip work.** Returning from `eachMessage` marks the message as done. To leave a message for redelivery, throw, or don't resolve its offset in `eachBatch`.
+- **Using `eachBatch` with auto-resolve on and breaking out of the loop.** The messages you skipped are committed anyway.
 - **No timeout on the disconnect itself.** Covered above, but worth repeating: a hung handler with no timeout wrapper turns every deploy into a game of chicken with your orchestrator's `SIGKILL` grace period.
 
 #### Testing Your Shutdown Handler Locally
@@ -162,8 +173,6 @@ You should see the in-flight message finish processing, then a clean "shutting d
 
 #### Final Thoughts
 
-A correct graceful shutdown does three things: stops picking up new work, lets in-flight work finish (which KafkaJS already handles via `disconnect()`), and has a hard timeout so a stuck handler can't hang your deploys forever. Add crash handling on top and you've covered the failure modes that actually show up in production — not just the happy path.
+A correct graceful shutdown does three things: stops picking up new work and lets in-flight work finish (KafkaJS handles both in `disconnect()`, as long as batch mode has auto-resolve off), and has a hard timeout so a stuck handler can't hang your deploys forever. Add crash handling on top and you've covered the failure modes that actually show up in production — not just the happy path.
 
 This pattern isn't Kafka-specific. Apply the same shape — stop accepting new work, drain what's in flight with a timeout, exit deliberately — to any long-running consumer of a queue, database connection pool, or in-progress HTTP request.
-
-For more coding tips and tutorials, check out other articles on [NC's Blog](http://nc-andriansyah.me).

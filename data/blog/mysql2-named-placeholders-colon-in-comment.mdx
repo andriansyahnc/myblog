@@ -1,0 +1,123 @@
+---
+title: 'mysql2: A Colon in a SQL Comment Can Shift Your Named Placeholders'
+date: '2026-12-31'
+summary: 'With namedPlaceholders on, mysql2 3.24.6 and several releases before it could read a :name inside a SQL comment, move your values one place over, and update the wrong row without an error. Reproduction and fix.'
+tags: ['mysql', 'nodejs', 'databases']
+draft: false
+---
+
+This query is meant to set the balance of account 1 to 500:
+
+```js
+await db.query(
+  `UPDATE accounts
+    SET balance = :balance -- was :previous before the refund
+    WHERE id = :id`,
+  { balance: 500, previous: 2, id: 1 }
+)
+```
+
+On mysql2 3.24.6 with `namedPlaceholders: true`, it sets the balance of account **2**. MySQL reports one affected row and nothing throws.
+
+The comment doesn't even have to mention a variable. `-- the refund cron runs at 10:30` is enough: `WHERE id = :id` goes out as `WHERE id = NULL`, so nothing is updated, again without an error.
+
+## What happens
+
+mysql2 turns named placeholders into `?` in two passes, and in the affected versions the two passes disagreed about what a comment is.
+
+1. The named-placeholder parser skipped quoted strings but not comments. It replaced `:previous` (or `:30`) with `?` and added a value for it to the list.
+2. The escaper that fills in the values did skip comments. It left that `?` alone and gave its value to the next one.
+
+Every value after the comment moves one place. Here is what the client sends to the server:
+
+![SQL formatted by mysql2 3.24.6 and 3.25.0. On 3.24.6 the comment holds a question mark and the WHERE clause compares id with NULL](/static/images/posts/mysql2-named-placeholders/formatted-sql.png)
+
+The same thing happens with `/* */` comments, `#` comments and backtick identifiers. Single-quoted strings are safe.
+
+## Reproduce it
+
+Start a throwaway MySQL:
+
+```bash
+docker run -d --name mysql2-repro -p 127.0.0.1:33999:3306 \
+  -e MYSQL_ALLOW_EMPTY_PASSWORD=yes mysql:8.4
+```
+
+Give it about twenty seconds to boot, then save this as `repro.js`:
+
+```js
+const mysql = require('mysql2/promise')
+const { version } = require('mysql2/package.json')
+
+const cases = {
+  'name in comment': `UPDATE accounts
+    SET balance = :balance -- was :previous before the refund
+    WHERE id = :id`,
+  'time in comment': `UPDATE accounts
+    SET balance = :balance -- the refund cron runs at 10:30
+    WHERE id = :id`,
+}
+const params = { balance: 500, previous: 2, id: 1 }
+
+async function main() {
+  const db = await mysql.createConnection({
+    host: '127.0.0.1',
+    port: 33999,
+    user: 'root',
+    namedPlaceholders: true,
+  })
+  await db.query('CREATE DATABASE IF NOT EXISTS demo')
+  await db.query('USE demo')
+
+  for (const [name, sql] of Object.entries(cases)) {
+    await db.query('DROP TABLE IF EXISTS accounts')
+    await db.query('CREATE TABLE accounts (id INT PRIMARY KEY, balance INT)')
+    await db.query('INSERT INTO accounts VALUES (1, 100), (2, 100)')
+
+    const [result] = await db.query(sql, params)
+    const [rows] = await db.query('SELECT * FROM accounts ORDER BY id')
+    const balances = rows.map((r) => `#${r.id}=${r.balance}`).join(' ')
+    console.log(`mysql2 ${version} | ${name} | affected=${result.affectedRows} | ${balances}`)
+  }
+  await db.end()
+}
+
+main()
+```
+
+Run it against the old version and the fixed one:
+
+```bash
+npm i mysql2@3.24.6 && node repro.js
+npm i mysql2@3.25.0 && node repro.js
+docker rm -f mysql2-repro
+```
+
+![Output of repro.js. On mysql2 3.24.6 account 2 changes in the first case and no row changes in the second. On 3.25.0 account 1 changes in both](/static/images/posts/mysql2-named-placeholders/repro-run.png)
+
+## Which versions are affected
+
+With `query()`, I got correct results on 3.16.3 and wrong ones on 3.17.0, 3.20.0, 3.22.0, 3.23.0 and 3.24.6. 3.25.0 is correct. Its changelog lists the change as [reading named placeholders with SQL Escaper](https://github.com/sidorares/node-mysql2/pull/4719), so both passes now agree.
+
+Don't read "3.16 was fine" as advice to downgrade. When I ran the first case through `execute()`, 3.16.3 and 3.17.0 updated nothing, and 3.24.6 updated account 2.
+
+The [original bug report](https://github.com/sidorares/node-mysql2/issues/4701) was still open when this was written, so don't go by its status.
+
+## Fix it
+
+Check what you have, including copies pulled in by other packages, then upgrade:
+
+```bash
+npm ls mysql2
+npm i mysql2@^3.25.0
+```
+
+Read the [3.25.0 release notes](https://github.com/sidorares/node-mysql2/releases/tag/v3.25.0) first. Among other changes, `execute()` now rejects extra bind parameters.
+
+If you can't upgrade today, take the colons out of comments and backtick identifiers in any query that uses named placeholders. This search is rough and will also match some ordinary code, but it shows you where to look:
+
+```bash
+grep -rnE '(--|#|/\*).*:[A-Za-z0-9_]' src
+```
+
+Then check the data. Any `UPDATE` or `DELETE` that matched this pattern while you were on an affected version may have touched the wrong rows, or none.

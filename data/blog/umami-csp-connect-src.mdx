@@ -1,0 +1,25 @@
+---
+title: 'My analytics went quiet, and my own CSP was the reason'
+date: '2027-01-01'
+tags: ['nextjs', 'security']
+draft: true
+summary: 'The Umami script loaded fine, but connect-src did not allow the host it sends page views to.'
+---
+
+My Umami dashboard had nothing after 23 December. Vercel Speed Insights was still receiving events from the same blog, so people were visiting.
+
+The tracking script loaded from `cloud.umami.is`, which my `script-src` allowed. It sends page views somewhere else:
+
+```text
+https://gateway.umami.is/api/send
+```
+
+My `connect-src` listed `analytics.umami.is`, `us.umami.is` and `cloud.umami.is`. It did not list `gateway.umami.is`, so the browser was not allowed to send anything there. The fix was one host:
+
+```text
+connect-src 'self' cloud.umami.is gateway.umami.is;
+```
+
+A script that loads tells you nothing about whether its requests get through. `script-src` controls the first and `connect-src` the second. To check yours, search the tracker file for the URL it posts to and compare it with your `connect-src`.
+
+While testing, my own content blocker stopped the script completely, so use a browser without one.

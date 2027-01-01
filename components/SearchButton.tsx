@@ -23,7 +23,12 @@ const SearchButton = () => {
   if (!ready) {
     return (
       <span data-umami-event={UMAMI_EVENTS.SEARCH_OPEN}>
-        <button type="button" aria-label="Search" onClick={activate}>
+        <button
+          type="button"
+          aria-label="Search"
+          onClick={activate}
+          className="focus-ring inline-flex h-11 w-11 items-center justify-center rounded-lg"
+        >
           <SearchIcon />
         </button>
       </span>

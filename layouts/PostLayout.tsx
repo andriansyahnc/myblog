@@ -113,7 +113,8 @@ export default function PostLayout({
 }: LayoutProps) {
   const { filePath, path, slug, date, lastmod, title, tags, readingTime } = content
   const basePath = path?.split('/')[0] || 'blog'
-  const sectionLabel = basePath.charAt(0).toUpperCase() + basePath.slice(1)
+  const sectionLabel =
+    basePath === 'blog' ? 'Articles' : basePath.charAt(0).toUpperCase() + basePath.slice(1)
 
   return (
     <>

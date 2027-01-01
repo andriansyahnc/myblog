@@ -1,12 +1,13 @@
 import siteMetadata from '@/data/siteMetadata'
 import headerNavLinks from '@/data/headerNavLinks'
 import Link from './Link'
+import NavLink from './NavLink'
 import MobileNav from './MobileNav'
 import SearchButton from './SearchButton'
 
 const Header = () => {
   return (
-    <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:border-gray-700 dark:bg-gray-950">
+    <header className="sticky top-0 z-40 border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-950">
       <div>
         <div className="flex items-center justify-between py-4 sm:py-5">
           {/* Logo */}
@@ -23,17 +24,17 @@ const Header = () => {
           </Link>
 
           {/* Navigation - Desktop */}
-          <nav className="hidden items-center gap-1 sm:flex">
+          <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
             {headerNavLinks
               .filter((link) => link.href !== '/')
               .map((link) => (
-                <Link
+                <NavLink
                   key={link.title}
                   href={link.href}
                   className="focus-ring inline-flex min-h-11 items-center rounded-lg px-3 py-2 font-medium text-gray-800 transition-colors duration-200 hover:bg-gray-100 hover:text-cyan-600 dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-cyan-400"
                 >
                   {link.title}
-                </Link>
+                </NavLink>
               ))}
           </nav>
 

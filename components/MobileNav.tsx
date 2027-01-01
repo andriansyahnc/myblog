@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import Link from './Link'
+import NavLink from './NavLink'
 import headerNavLinks from '@/data/headerNavLinks'
 
 const HamburgerIcon = ({ open }: { open: boolean }) => (
@@ -123,8 +123,10 @@ const MobileNav = () => {
         role="dialog"
         aria-modal="true"
         aria-label="Navigation menu"
-        className={`fixed inset-x-0 top-0 z-30 max-h-screen overflow-y-auto bg-white shadow-lg transition-all duration-300 ease-in-out dark:bg-gray-950 sm:hidden ${
-          navShow ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'
+        className={`fixed inset-x-0 top-0 z-30 max-h-screen overflow-y-auto bg-white shadow-lg duration-300 ease-in-out dark:bg-gray-950 sm:hidden ${
+          navShow
+            ? 'visible translate-y-0 opacity-100 transition-[transform,opacity]'
+            : 'pointer-events-none invisible -translate-y-full opacity-0 transition-[transform,opacity,visibility]'
         }`}
       >
         {/* Close Button */}
@@ -140,10 +142,10 @@ const MobileNav = () => {
         </div>
 
         {/* Navigation Links */}
-        <nav className="overflow-y-auto px-6 py-8">
+        <nav aria-label="Main" className="overflow-y-auto px-6 py-8">
           <div className="space-y-2">
             {headerNavLinks.map((link, index) => (
-              <Link
+              <NavLink
                 key={link.title}
                 href={link.href}
                 className={`focus-ring block rounded-lg px-4 py-3 font-medium text-gray-900 transition-colors hover:bg-cyan-50 hover:text-cyan-600 dark:text-gray-100 dark:hover:bg-gray-800 dark:hover:text-cyan-400 ${
@@ -153,7 +155,7 @@ const MobileNav = () => {
                 onClick={onToggleNav}
               >
                 {link.title}
-              </Link>
+              </NavLink>
             ))}
           </div>
         </nav>

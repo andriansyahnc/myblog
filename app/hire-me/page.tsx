@@ -98,7 +98,7 @@ export default function HireMe() {
               Book a call →
             </TrackedLink>
             <a
-              href="/static/cv.pdf"
+              href="/static/cv.pdf?v=2"
               className="focus-ring ml-4 inline-block rounded text-sm font-medium text-cyan-600 underline underline-offset-2 dark:text-cyan-400"
             >
               Download CV (PDF)

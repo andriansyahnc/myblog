@@ -50,7 +50,7 @@ export default function AuthorLayout({ children, content }: Props) {
             {/* CTAs */}
             <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
               <a
-                href="/static/cv.pdf"
+                href="/static/cv.pdf?v=2"
                 download="Andriansyah-CV.pdf"
                 className="inline-flex items-center gap-2 rounded-lg bg-cyan-400 px-6 py-3 font-semibold text-dark-bg transition-all hover:bg-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2"
               >

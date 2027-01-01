@@ -13,7 +13,7 @@ const ContentSecurityPolicy = `
   script-src 'self' ${isProd ? '' : "'unsafe-eval'"} 'unsafe-inline' giscus.app analytics.umami.is us.umami.is cloud.umami.is;
   style-src 'self' 'unsafe-inline';
   img-src 'self' blob: data:;
-  connect-src 'self' https://jsonplaceholder.typicode.com analytics.umami.is us.umami.is cloud.umami.is;
+  connect-src 'self' https://jsonplaceholder.typicode.com analytics.umami.is us.umami.is cloud.umami.is gateway.umami.is;
   font-src 'self';
   frame-src giscus.app;
   base-uri 'self';

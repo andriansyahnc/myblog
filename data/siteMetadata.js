@@ -9,7 +9,7 @@ const siteMetadata = {
   description:
     'M Andriansyah Nurcahya (NC) — backend engineer and tech lead writing about distributed systems, Node.js, Go, Kafka, databases, and engineering leadership. Real-world war stories and practical fixes.',
   language: 'en-us',
-  theme: 'dark', // system, dark or light
+  theme: 'system', // system, dark or light
   siteUrl: 'https://nc-andriansyah.me',
   siteRepo: 'https://github.com/andriansyahnc/myblog',
   siteLogo: '/static/images/logo.png',

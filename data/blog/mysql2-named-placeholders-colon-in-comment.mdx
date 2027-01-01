@@ -4,7 +4,12 @@ date: '2026-12-31'
 summary: 'With namedPlaceholders on, mysql2 3.24.6 and several releases before it could read a :name inside a SQL comment, move your values one place over, and update the wrong row without an error. Reproduction and fix.'
 tags: ['mysql', 'nodejs', 'databases']
 draft: false
+said: 'MySQL said'
+claim: '1 row affected'
+truth: 'It was the wrong account. A colon in a SQL comment moved every value one place.'
 ---
+
+**Fix:** upgrade to mysql2 3.25.0 or later. [Details below](#fix-it).
 
 This query is meant to set the balance of account 1 to 500:
 

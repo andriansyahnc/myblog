@@ -111,7 +111,8 @@ export default function PostLayout({
   posts,
   children,
 }: LayoutProps) {
-  const { filePath, path, slug, date, lastmod, title, tags, readingTime } = content
+  const { filePath, path, slug, date, lastmod, title, tags, readingTime, said, claim, truth } =
+    content
   const basePath = path?.split('/')[0] || 'blog'
   const sectionLabel =
     basePath === 'blog' ? 'Articles' : basePath.charAt(0).toUpperCase() + basePath.slice(1)
@@ -134,18 +135,17 @@ export default function PostLayout({
         <ScrollTopAndComment />
         <article>
           <div className="xl:divide-y xl:divide-gray-200 xl:dark:divide-gray-700">
-            <header className="animate-fade-in pt-6 xl:pb-6">
-              <div className="space-y-6">
+            <header className="bleed border-b-[6px] border-cyan-400 bg-cyan-400 px-4 pb-7 pt-5 dark:bg-dark-bg">
+              <div className="mx-auto max-w-[42rem] space-y-3 text-gray-950 dark:text-gray-50 [&_a]:!text-inherit [&_li]:!text-inherit [&_ol]:!text-inherit [&_span]:!text-inherit">
                 <Breadcrumb
                   items={[
                     { label: 'Home', href: '/' },
                     { label: sectionLabel, href: `/${basePath}` },
-                    { label: title },
                   ]}
                 />
 
                 {/* Metadata: Date, Reading Time, Author */}
-                <div className="flex flex-wrap items-center gap-4 font-mono text-sm text-gray-700 dark:text-gray-400">
+                <div className="flex flex-wrap items-center gap-4 text-sm font-semibold">
                   <time dateTime={date} className="flex items-center gap-1.5">
                     <CalendarIcon />
                     <span title={formatDate(date, siteMetadata.locale)}>
@@ -187,30 +187,41 @@ export default function PostLayout({
                   )}
                 </div>
 
-                {/* Title */}
-                <div>
-                  <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl md:text-5xl md:leading-tight">
-                    {title}
-                  </h1>
-                </div>
-
-                {/* Tags at top */}
-                {tags && tags.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    {tags.map((tag) => (
-                      <Tag key={tag} text={tag} />
-                    ))}
+                {claim && (
+                  <div>
+                    {said && <p className="text-base font-semibold">{said}:</p>}
+                    <p className="claim text-[clamp(3.25rem,9vw,6rem)] dark:text-cyan-400">
+                      {claim}
+                    </p>
+                    {truth && (
+                      <p className="mt-2 bg-gray-950 px-3 py-2 text-lg font-extrabold leading-snug text-white">
+                        {truth}
+                      </p>
+                    )}
                   </div>
                 )}
+
+                {/* Title */}
+                <div>
+                  <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">{title}</h1>
+                </div>
               </div>
             </header>
 
             {/* Main Content */}
-            <div className="pb-8 pt-10">
-              <div className="prose max-w-none dark:prose-invert prose-headings:scroll-mt-20 prose-a:text-cyan-600 hover:prose-a:text-blue-600 dark:prose-a:text-cyan-400 dark:hover:prose-a:text-blue-400 [&>:not(div):not(pre):not(table)]:max-w-[70ch]">
+            <div className="mx-auto max-w-[42rem] pb-8 pt-8">
+              <div className="prose max-w-none font-serif text-lg leading-8 dark:prose-invert prose-headings:scroll-mt-20 prose-headings:font-sans prose-a:text-cyan-600 hover:prose-a:text-blue-600 prose-code:before:content-none prose-code:after:content-none dark:prose-a:text-cyan-400 dark:hover:prose-a:text-blue-400 sm:text-[1.1875rem]">
                 {children}
               </div>
 
+              {/* Tags */}
+              {tags && tags.length > 0 && (
+                <div className="mt-10 flex flex-wrap items-center gap-2">
+                  {tags.map((tag) => (
+                    <Tag key={tag} text={tag} />
+                  ))}
+                </div>
+              )}
               {/* Conversion CTA: newsletter + consulting nudge */}
               <PostCTA slug={slug} />
 

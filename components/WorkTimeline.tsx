@@ -62,17 +62,19 @@ for (const group of companies) {
 function PositionEntry({ item }: { item: ProjectEntry }) {
   return (
     <div>
-      <p className="text-sm font-medium text-gray-200">{item.role}</p>
+      <p className="text-sm font-medium text-gray-800 dark:text-gray-200">{item.role}</p>
       <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
         {item.description}
       </p>
-      {item.impact && <p className="mt-2 text-xs font-semibold text-gray-300">{item.impact}</p>}
+      {item.impact && (
+        <p className="mt-2 text-xs font-semibold text-gray-700 dark:text-gray-300">{item.impact}</p>
+      )}
       {item.techStack && item.techStack.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {item.techStack.map((tech) => (
             <span
               key={tech}
-              className="rounded-md border border-gray-700 px-2 py-0.5 text-xs text-gray-400"
+              className="rounded-md border border-gray-200 px-2 py-0.5 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-400"
             >
               {tech}
             </span>

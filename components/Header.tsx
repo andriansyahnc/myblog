@@ -7,16 +7,14 @@ import SearchButton from './SearchButton'
 
 const Header = () => {
   return (
-    <header className="sticky top-0 z-40 border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-950">
-      <div>
+    <header className="relative z-40 bg-cyan-400 text-gray-950 dark:bg-dark-bg dark:text-gray-50">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 xl:max-w-5xl xl:px-0">
         <div className="flex items-center justify-between py-4 sm:py-5">
           {/* Logo */}
           <Link href="/" aria-label={siteMetadata.headerTitle} className="group">
             {typeof siteMetadata.headerTitle === 'string' ? (
-              <div className="text-base font-bold transition-all sm:text-2xl">
-                <span className="gradient-text inline-block transition-transform group-hover:scale-105">
-                  {siteMetadata.headerTitle}
-                </span>
+              <div className="text-base font-black sm:text-lg">
+                <span className="inline-block">{siteMetadata.headerTitle}</span>
               </div>
             ) : (
               siteMetadata.headerTitle
@@ -31,7 +29,7 @@ const Header = () => {
                 <NavLink
                   key={link.title}
                   href={link.href}
-                  className="focus-ring inline-flex min-h-11 items-center rounded-lg px-3 py-2 font-medium text-gray-800 transition-colors duration-200 hover:bg-gray-100 hover:text-cyan-600 dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-cyan-400"
+                  className="inline-flex min-h-11 items-center px-3 py-2 font-semibold decoration-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
                 >
                   {link.title}
                 </NavLink>

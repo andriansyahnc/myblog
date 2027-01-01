@@ -73,7 +73,7 @@ export default function LiveProjects() {
                     {project.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-md border border-gray-700 px-2 py-0.5 text-xs text-gray-400"
+                        className="rounded-md border border-gray-200 px-2 py-0.5 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-400"
                       >
                         {tag}
                       </span>

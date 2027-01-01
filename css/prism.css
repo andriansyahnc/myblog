@@ -51,8 +51,7 @@
 .token.comment,
 .token.prolog,
 .token.cdata {
-  color: rgb(99, 119, 119);
-  font-style: italic;
+  color: #8fa3a3;
 }
 
 .token.punctuation {

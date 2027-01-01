@@ -33,7 +33,9 @@ export default function AuthorLayout({ children, content }: Props) {
             <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 sm:text-5xl md:text-6xl">
               {name}
             </h1>
-            <p className="mt-2 text-xl font-semibold text-gray-200">{occupation}</p>
+            <p className="mt-2 text-xl font-semibold text-gray-800 dark:text-gray-200">
+              {occupation}
+            </p>
             <p className="mt-1 text-lg text-gray-600 dark:text-gray-400">{company}</p>
 
             {/* Social Links */}

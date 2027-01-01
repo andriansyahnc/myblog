@@ -50,7 +50,9 @@ const Card = ({ title, description, imgSrc, href, role, period, techStack, impac
         <div className="flex flex-1 flex-col space-y-4 p-6">
           {(role || period) && (
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              {role && <span className="font-semibold text-gray-200">{role}</span>}
+              {role && (
+                <span className="font-semibold text-gray-800 dark:text-gray-200">{role}</span>
+              )}
               {period && <span className="text-gray-500 dark:text-gray-400">{period}</span>}
             </div>
           )}
@@ -70,13 +72,15 @@ const Card = ({ title, description, imgSrc, href, role, period, techStack, impac
           <p className="flex-1 text-sm leading-relaxed text-gray-700 dark:text-gray-400">
             {description}
           </p>
-          {impact && <p className="text-sm font-semibold text-gray-200">{impact}</p>}
+          {impact && (
+            <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{impact}</p>
+          )}
           {techStack && techStack.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {techStack.map((tech) => (
                 <span
                   key={tech}
-                  className="rounded-md border border-gray-700 px-2 py-0.5 text-xs text-gray-400"
+                  className="rounded-md border border-gray-200 px-2 py-0.5 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-400"
                 >
                   {tech}
                 </span>

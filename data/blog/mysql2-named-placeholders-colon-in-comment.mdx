@@ -1,7 +1,7 @@
 ---
-title: 'mysql2: A Colon in a SQL Comment Can Shift Your Named Placeholders'
+title: 'mysql2: A Colon in a SQL Comment Updates the Wrong Row'
 date: '2026-12-31'
-summary: 'With namedPlaceholders on, mysql2 3.24.6 and several releases before it could read a :name inside a SQL comment, move your values one place over, and update the wrong row without an error. Reproduction and fix.'
+summary: 'With namedPlaceholders on, a :name inside a SQL comment can shift your values and update the wrong row without an error. Fixed in mysql2 3.25.0.'
 tags: ['mysql', 'nodejs', 'databases']
 draft: false
 said: 'MySQL said'

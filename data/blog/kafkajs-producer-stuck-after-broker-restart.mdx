@@ -1,7 +1,7 @@
 ---
-title: 'KafkaJS: A Producer That Stays Stuck After the Broker Comes Back'
+title: 'KafkaJS Producer Stuck After the Broker Comes Back'
 date: '2027-01-01'
-summary: 'In kafkajs 2.2.4 a failed connect can close the socket of the next connect waiting in line. With SASL and a slow enough handshake, the producer stays stuck after the broker is healthy again. Reproduction against a real broker.'
+summary: "In kafkajs 2.2.4 one failed connect can close the next one's socket, leaving the producer stuck after the broker recovers. Reproduction and workarounds."
 tags: ['kafka', 'nodejs', 'debugging']
 draft: false
 said: 'The log said'

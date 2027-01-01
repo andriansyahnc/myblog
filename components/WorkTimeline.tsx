@@ -67,9 +67,7 @@ function PositionEntry({ item }: { item: ProjectEntry }) {
         {item.description}
       </p>
       {item.impact && (
-        <p className="mt-2 text-xs font-semibold text-cyan-600 dark:text-cyan-400">
-          💡 {item.impact}
-        </p>
+        <p className="mt-2 text-xs font-semibold text-cyan-600 dark:text-cyan-400">{item.impact}</p>
       )}
       {item.techStack && item.techStack.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -91,17 +89,15 @@ export default function WorkTimeline() {
   return (
     <div className="relative mt-2">
       {/* Vertical line */}
-      <div className="absolute bottom-0 left-4 top-2 w-0.5 bg-gradient-to-b from-cyan-500 via-blue-500 to-blue-600 md:left-5" />
+      <div className="absolute bottom-0 left-4 top-2 w-0.5 bg-gray-200 dark:bg-gray-700 md:left-5" />
 
       <ol className="space-y-10">
-        {companies.map((group, index) => {
+        {companies.map((group) => {
           const badge = CATEGORY_BADGE[group.category]
           return (
             <li key={group.company} className="relative flex gap-6 pl-12 md:pl-14">
               {/* Timeline dot */}
-              <div className="absolute left-0 top-0 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-700 to-blue-700 text-xs font-bold text-white shadow-md shadow-cyan-500/30 md:h-10 md:w-10">
-                {companies.length - index}
-              </div>
+              <div className="absolute left-[11px] top-6 h-3 w-3 rounded-full bg-cyan-500 md:left-[15px]" />
 
               {/* Company card */}
               <div className="flex-1 rounded-xl border border-gray-200 bg-white p-5 transition-all hover:border-cyan-500/50 hover:shadow-md hover:shadow-cyan-500/10 dark:border-gray-700 dark:bg-gray-800/60 dark:hover:border-cyan-500/30">

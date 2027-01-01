@@ -19,8 +19,6 @@ export default function TagsPageClient() {
   const tagKeys = Object.keys(tagCounts)
   const sortedTags = tagKeys.sort((a, b) => (tagCounts[b] ?? 0) - (tagCounts[a] ?? 0))
 
-  const totalTags = tagKeys.length
-
   // Filter tags based on debounced search query
   const filteredTags = useMemo(() => {
     if (!debouncedSearch) return sortedTags
@@ -73,26 +71,6 @@ export default function TagsPageClient() {
             Exploring software engineering, leadership, and everything in between. Here's what I
             write about.
           </p>
-
-          {/* Stats */}
-          <div className="flex flex-wrap gap-4 pt-4">
-            <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
-              <span className="text-xl font-bold text-gray-900 dark:text-gray-100">
-                {totalTags}
-              </span>
-              <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">Topics</span>
-            </div>
-            {sortedTags.length > 0 && sortedTags[0] && (
-              <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
-                <span className="text-xl font-bold text-gray-900 dark:text-gray-100">
-                  {sortedTags[0]}
-                </span>
-                <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">
-                  Most Popular ({tagCounts[sortedTags[0]] ?? 0} posts)
-                </span>
-              </div>
-            )}
-          </div>
 
           {/* Search Bar */}
           <div className="relative pt-4">

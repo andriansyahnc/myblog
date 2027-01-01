@@ -19,7 +19,6 @@ export default function AuthorLayout({ children, content }: Props) {
         <div className="flex flex-col items-center gap-6 md:flex-row md:items-start">
           {avatar && (
             <div className="relative flex-shrink-0">
-              <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 opacity-75 blur" />
               <Image
                 src={avatar}
                 alt="avatar"
@@ -83,12 +82,14 @@ export default function AuthorLayout({ children, content }: Props) {
           </div>
         </div>
 
-        {/* Stats — inline row matching homepage style */}
+        {/* Stats */}
         {stats && stats.length > 0 && (
           <div className="flex flex-wrap justify-center gap-8 border-t border-gray-200 pt-6 dark:border-gray-700 md:gap-14">
             {stats.map((stat: { label: string; value: string }) => (
               <div key={stat.label} className="text-center">
-                <div className="gradient-text text-3xl font-extrabold">{stat.value}</div>
+                <div className="text-3xl font-extrabold text-gray-900 dark:text-gray-100">
+                  {stat.value}
+                </div>
                 <div className="mt-0.5 text-xs font-medium text-gray-500 dark:text-gray-400">
                   {stat.label}
                 </div>

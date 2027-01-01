@@ -6,8 +6,9 @@ import { allBlogs } from 'contentlayer/generated'
 import tagData from 'app/tag-data.json'
 import { genPageMetadata } from 'app/seo'
 import { Metadata } from 'next'
-import { Suspense } from 'react'
-import SkeletonCard from '@/components/SkeletonCard'
+
+// unknown pages and tags are a 404, not an empty list
+export const dynamicParams = false
 
 export async function generateMetadata(props: {
   params: Promise<{ tag: string }>
@@ -44,24 +45,14 @@ export default async function TagPage(props: { params: Promise<{ tag: string }> 
     sortPosts(allBlogs.filter((post) => post.tags && post.tags.map((t) => slug(t)).includes(tag)))
   )
   return (
-    <Suspense
-      fallback={
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))}
-        </div>
-      }
-    >
-      <ListLayout
-        posts={filteredPosts}
-        title={title}
-        breadcrumbItems={[
-          { label: 'Home', href: '/' },
-          { label: 'Tags', href: '/tags' },
-          { label: title },
-        ]}
-      />
-    </Suspense>
+    <ListLayout
+      posts={filteredPosts}
+      title={title}
+      breadcrumbItems={[
+        { label: 'Home', href: '/' },
+        { label: 'Tags', href: '/tags' },
+        { label: title },
+      ]}
+    />
   )
 }

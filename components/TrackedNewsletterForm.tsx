@@ -18,12 +18,15 @@ export default function TrackedNewsletterForm({
   const [error, setError] = useState(false)
   const [message, setMessage] = useState('')
   const [subscribed, setSubscribed] = useState(false)
+  const [pending, setPending] = useState(false)
 
   const subscribe = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const email = inputEl.current?.value?.trim() || ''
 
     trackEvent(UMAMI_EVENTS.NEWSLETTER_SUBMIT_ATTEMPT)
+    setPending(true)
+    setError(false)
 
     try {
       const res = await fetch(apiUrl, {
@@ -37,7 +40,13 @@ export default function TrackedNewsletterForm({
       const data = await res.json()
       if (data?.error || !res.ok) {
         setError(true)
-        setMessage('Your e-mail address is invalid or you are already subscribed!')
+        setMessage(
+          res.status === 429
+            ? 'Too many tries. Wait ten minutes and try again.'
+            : res.status === 400
+              ? 'That email address does not look right. Check it and try again.'
+              : 'Signup failed on my side. Please try again later.'
+        )
         trackEvent(UMAMI_EVENTS.NEWSLETTER_SUBMIT_FAILURE, {
           status: res.status,
           reason: data?.error || 'unknown',
@@ -53,6 +62,8 @@ export default function TrackedNewsletterForm({
       setError(true)
       setMessage('Unable to subscribe right now. Please try again in a moment.')
       trackEvent(UMAMI_EVENTS.NEWSLETTER_SUBMIT_FAILURE, { reason: 'network' })
+    } finally {
+      setPending(false)
     }
   }
 
@@ -73,7 +84,9 @@ export default function TrackedNewsletterForm({
               placeholder={subscribed ? "You're subscribed!" : 'Enter your email'}
               ref={inputEl}
               required
+              maxLength={254}
               type="email"
+              aria-invalid={error}
               disabled={subscribed}
             />
           </label>
@@ -86,15 +99,20 @@ export default function TrackedNewsletterForm({
                 : 'hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900'
             }`}
             type="submit"
-            disabled={subscribed}
+            disabled={subscribed || pending}
           >
-            {subscribed ? 'Thank you!' : 'Sign up'}
+            {subscribed ? 'Thank you!' : pending ? 'Signing up…' : 'Sign up'}
           </button>
         </div>
       </form>
-      {error && (
-        <div className="w-72 pt-2 text-sm text-red-500 dark:text-red-400 sm:w-96">{message}</div>
-      )}
+      <div role="status" className="max-w-md text-sm">
+        {error && <p className="pt-2 text-red-700 dark:text-red-400">{message}</p>}
+        {subscribed && (
+          <p className="pt-2 text-gray-700 dark:text-gray-300">
+            Request received. If the address is new, you are on the list.
+          </p>
+        )}
+      </div>
     </div>
   )
 }

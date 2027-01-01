@@ -2,11 +2,16 @@
 
 import { Comments as CommentsComponent } from 'pliny/comments'
 import type { CommentsConfig } from 'pliny/comments'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import siteMetadata from '@/data/siteMetadata'
 
 export default function Comments({ slug }: { slug: string }) {
   const [loadComments, setLoadComments] = useState(false)
+  // Back from GitHub sign-in the URL holds ?giscus=<token>. Only the giscus
+  // component removes it, so load it without waiting for a click.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('giscus')) setLoadComments(true)
+  }, [])
   const commentsConfig = siteMetadata.comments as CommentsConfig | undefined
 
   if (!commentsConfig?.provider) {

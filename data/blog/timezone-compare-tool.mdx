@@ -1,10 +1,13 @@
 ---
 title: 'Timezone Compare: A Simple Tool for Remote Teams'
 date: '2026-01-06'
+lastmod: '2027-01-01'
 tags: ['tools']
 draft: false
 summary: 'Managing multiple timezones can be challenging for remote teams. I built a simple timezone comparison tool to make scheduling across different locations easier.'
 ---
+
+> **Updated 1 January 2027.** An earlier version described a clock that ticked every second and code the tool no longer has, and its example had the Europe difference wrong by an hour.
 
 ## The Problem with Timezones
 
@@ -23,9 +26,9 @@ So I built a simple tool to solve this: [Timezone Compare](/playground/timezone-
 
 The timezone compare tool includes:
 
-### Real-Time Clock Display
+### One Moment, Many Cities
 
-Each timezone shows a live clock that updates every second, so you always see the current time in each location.
+Pick a date and a time in one city, and every other card shows what that moment is there. It opens on the current time.
 
 ### Pre-configured Cities
 
@@ -50,8 +53,8 @@ When you add multiple cities, the tool automatically calculates the time differe
 The tool uses a card-based layout that adapts to mobile, tablet, and desktop screens. Each timezone card shows:
 
 - City name
-- Current time (HH:MM:SS format)
-- Current date
+- Time (HH:MM)
+- Date
 - GMT offset
 - IANA timezone identifier
 - Time differences from other selected timezones
@@ -62,7 +65,7 @@ Using the timezone compare tool is straightforward:
 
 1. **Visit the tool**: Navigate to [/playground/timezone-compare](/playground/timezone-compare)
 2. **Add cities**: Select a city from the dropdown menu
-3. **Click "Add City"**: The timezone card appears with real-time updates
+3. **Click "Add City"**: A card appears for that city
 4. **Compare times**: Each card shows the time difference from previously added cities
 5. **Remove cities**: Click the X button on any card (except the last one)
 
@@ -73,12 +76,12 @@ Here are some practical scenarios where this tool helps:
 **Scheduling Meetings**
 
 ```
-You're in Jakarta (18:00) and need to schedule with:
+It is January, you're in Jakarta (18:00) and need to schedule with:
 - A US colleague (05:00, -13 hours)
-- A European teammate (12:00, -6 hours)
+- A European teammate (13:00, -5 hours)
 
-Best meeting time: Jakarta 15:00 = US 02:00 ❌ = Europe 09:00 ✅
-Better option:      Jakarta 20:00 = US 07:00 ✅ = Europe 14:00 ✅
+Best meeting time: Jakarta 15:00 = US 02:00 ❌ = Europe 10:00 ✅
+Better option:      Jakarta 20:00 = US 07:00 ✅ = Europe 15:00 ✅
 ```
 
 **Deployment Planning**
@@ -91,52 +94,27 @@ Keep the tool open to always know what time it is for your teammates. This helps
 
 The tool is built with:
 
-- **Next.js 14** with App Router
-- **React Hooks** for state management (useState, useEffect)
-- **Intl.DateTimeFormat API** for timezone conversions
+- **Next.js** with the App Router
+- **React** state for the chosen cities, date and time
+- **[Luxon](https://moment.github.io/luxon/)** for timezone conversion
 - **Tailwind CSS** for styling
 
-Key technical features:
+### Timezone handling
 
-### Timezone Handling
+Every card and difference is read from one chosen instant, so daylight saving is applied for that date:
 
 ```typescript
-const formatter = new Intl.DateTimeFormat('en-US', {
-  timeZone: tz.timezone,
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hour12: false,
-})
+const moment = baseDateTime.setZone(tz.timezone)
+const time = moment.toFormat('HH:mm')
+const label = `GMT${moment.toFormat('Z')}`
 ```
 
-The browser's `Intl.DateTimeFormat` API handles all timezone conversions accurately, accounting for daylight saving time changes automatically.
+### Time difference calculation
 
-### Real-time Updates
-
-```typescript
-useEffect(() => {
-  const updateTimes = () => {
-    // Update all times
-  }
-  updateTimes()
-  const interval = setInterval(updateTimes, 1000)
-  return () => clearInterval(interval)
-}, [timezones])
-```
-
-A `setInterval` updates all clocks every second, and cleanup happens on component unmount.
-
-### Time Difference Calculation
+The difference is the gap between the two zones' offsets, in minutes, at that same instant:
 
 ```typescript
-const getTimeDifference = (tz1: TimeZone, tz2: TimeZone): string => {
-  const diff = tz2.offset - tz1.offset
-  const hours = Math.floor(Math.abs(diff))
-  const minutes = Math.abs((diff % 1) * 60)
-  const sign = diff > 0 ? '+' : '-'
-  return `${sign}${hours}${minutes > 0 ? `:${minutes}` : ''} hours`
-}
+const diff = baseDateTime.setZone(tz2.timezone).offset - baseDateTime.setZone(tz1.timezone).offset
 ```
 
 ## Building with AI Assistance
@@ -205,7 +183,7 @@ Some ideas for future enhancements:
 You might wonder, "Aren't there dozens of timezone tools already?" Absolutely! But building your own tools has benefits:
 
 1. **Customization**: I can add exactly the cities I need
-2. **Learning**: Great practice with Intl API and React hooks
+2. **Learning**: Great practice with timezone handling and React hooks
 3. **Integration**: Lives alongside my other tools in the playground
 4. **No Ads**: Clean, distraction-free interface
 5. **Control**: I own the code and can modify it anytime
@@ -223,7 +201,7 @@ Found a bug or have a feature request? Let me know!
 Check out other tools in the [Playground](/playground):
 
 - **JSON Beautifier**: Format and validate JSON data
-- More tools coming soon...
+- **API request demo**: Send sample requests to JSONPlaceholder
 
 ## Resources
 

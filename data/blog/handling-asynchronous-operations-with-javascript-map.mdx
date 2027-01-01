@@ -32,7 +32,7 @@ Here, results is an array of promises, not the actual data. This is because map 
 
 map applies a function to each element and returns a new array. When the function is asynchronous, map just returns an array of promises because it doesn't wait for these promises to resolve.
 
-The Solution
+## The Solution
 
 To handle this, use Promise.all, which takes an array of promises and returns a single promise that resolves when all promises have resolved.
 
@@ -54,8 +54,9 @@ With Promise.all, all promises are resolved before you get the final array of da
 
 ## Key Takeaways
 
-Understanding map with Async Functions: When map is used with async functions, it returns an array of promises, not resolved values.
-Using Promise.all: To get resolved values, use Promise.all. It waits for all promises to resolve and returns their results.
-Conclusion
+- Understanding map with Async Functions: When map is used with async functions, it returns an array of promises, not resolved values.
+- Using Promise.all: To get resolved values, use Promise.all. It waits for all promises to resolve and returns their results.
+
+## Conclusion
 
 Combining map with async functions in JavaScript requires handling promises carefully. Using Promise.all ensures that you get the resolved data, avoiding common pitfalls. Understanding this pattern will help you write more reliable and efficient asynchronous code.

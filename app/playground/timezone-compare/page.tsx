@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { DateTime } from 'luxon'
 import siteMetadata from '@/data/siteMetadata'
 
@@ -8,25 +8,24 @@ interface TimeZone {
   id: string
   city: string
   timezone: string
-  offset: number
 }
 
 const popularTimezones = [
-  { city: 'Jakarta', timezone: 'Asia/Jakarta', offset: 7 },
-  { city: 'Austin, Texas', timezone: 'America/Chicago', offset: -6 },
-  { city: 'Ukraine (Kyiv)', timezone: 'Europe/Kiev', offset: 2 },
-  { city: 'Poland (Warsaw)', timezone: 'Europe/Warsaw', offset: 1 },
-  { city: 'New York', timezone: 'America/New_York', offset: -5 },
-  { city: 'Los Angeles', timezone: 'America/Los_Angeles', offset: -8 },
-  { city: 'London', timezone: 'Europe/London', offset: 0 },
-  { city: 'Paris', timezone: 'Europe/Paris', offset: 1 },
-  { city: 'Tokyo', timezone: 'Asia/Tokyo', offset: 9 },
-  { city: 'Singapore', timezone: 'Asia/Singapore', offset: 8 },
-  { city: 'Sydney', timezone: 'Australia/Sydney', offset: 11 },
-  { city: 'Dubai', timezone: 'Asia/Dubai', offset: 4 },
-  { city: 'Hong Kong', timezone: 'Asia/Hong_Kong', offset: 8 },
-  { city: 'Mumbai', timezone: 'Asia/Kolkata', offset: 5.5 },
-  { city: 'Bangkok', timezone: 'Asia/Bangkok', offset: 7 },
+  { city: 'Jakarta', timezone: 'Asia/Jakarta' },
+  { city: 'Austin, Texas', timezone: 'America/Chicago' },
+  { city: 'Ukraine (Kyiv)', timezone: 'Europe/Kiev' },
+  { city: 'Poland (Warsaw)', timezone: 'Europe/Warsaw' },
+  { city: 'New York', timezone: 'America/New_York' },
+  { city: 'Los Angeles', timezone: 'America/Los_Angeles' },
+  { city: 'London', timezone: 'Europe/London' },
+  { city: 'Paris', timezone: 'Europe/Paris' },
+  { city: 'Tokyo', timezone: 'Asia/Tokyo' },
+  { city: 'Singapore', timezone: 'Asia/Singapore' },
+  { city: 'Sydney', timezone: 'Australia/Sydney' },
+  { city: 'Dubai', timezone: 'Asia/Dubai' },
+  { city: 'Hong Kong', timezone: 'Asia/Hong_Kong' },
+  { city: 'Mumbai', timezone: 'Asia/Kolkata' },
+  { city: 'Bangkok', timezone: 'Asia/Bangkok' },
 ]
 
 const noopSubscribe = () => () => {}
@@ -34,7 +33,7 @@ const noopSubscribe = () => () => {}
 export default function TimezoneCompare() {
   const MAX_CITIES = siteMetadata.features?.timezoneCompare?.maxCities ?? 6
   const [timezones, setTimezones] = useState<TimeZone[]>([
-    { id: '1', city: 'Jakarta', timezone: 'Asia/Jakarta', offset: 7 },
+    { id: '1', city: 'Jakarta', timezone: 'Asia/Jakarta' },
   ])
   // Base settings: selected base timezone and minutes-of-day slider
   const [baseZone, setBaseZone] = useState<string>('Asia/Jakarta')
@@ -54,6 +53,14 @@ export default function TimezoneCompare() {
     setBaseDateStr(nowInBase.toFormat('yyyy-LL-dd'))
   }
 
+  // Derived base DateTime for the selected base zone, date, and slider minutes
+  const baseDateTime = (() => {
+    const baseDate = baseDateStr
+      ? DateTime.fromFormat(baseDateStr, 'yyyy-LL-dd', { zone: baseZone })
+      : DateTime.now().setZone(baseZone)
+    return baseDate.startOf('day').plus({ minutes: baseMinutes })
+  })()
+
   const addTimezone = () => {
     if (!selectedCity) return
     if (timezones.length >= MAX_CITIES) return
@@ -65,24 +72,29 @@ export default function TimezoneCompare() {
       id: Date.now().toString(),
       city: selected.city,
       timezone: selected.timezone,
-      offset: selected.offset,
     }
 
     setTimezones([...timezones, newTimezone])
     setSelectedCity('')
   }
 
-  const removeTimezone = (id: string) => {
-    setTimezones(timezones.filter((tz) => tz.id !== id))
+  // keeps the chosen instant and shows it in the new base city's clock
+  const selectBase = (zone: string) => {
+    const moved = baseDateTime.setZone(zone)
+    setBaseZone(zone)
+    setBaseMinutes(moved.hour * 60 + moved.minute)
+    setBaseDateStr(moved.toFormat('yyyy-LL-dd'))
   }
 
-  // Derived base DateTime for the selected base zone, date, and slider minutes
-  const baseDateTime = useMemo(() => {
-    const baseDate = baseDateStr
-      ? DateTime.fromFormat(baseDateStr, 'yyyy-LL-dd', { zone: baseZone })
-      : DateTime.now().setZone(baseZone)
-    return baseDate.startOf('day').plus({ minutes: baseMinutes })
-  }, [baseZone, baseMinutes, baseDateStr])
+  const removeTimezone = (id: string) => {
+    const remaining = timezones.filter((tz) => tz.id !== id)
+    setTimezones(remaining)
+    const first = remaining[0]
+    if (first && !remaining.some((tz) => tz.timezone === baseZone)) selectBase(first.timezone)
+  }
+
+  // read from the chosen date, so daylight saving is included
+  const offsetLabel = (zone: string) => `GMT${baseDateTime.setZone(zone).toFormat('Z')}`
 
   const getTimeDifference = (tz1: TimeZone, tz2: TimeZone): string => {
     // Compute difference at the selected baseDateTime, using real zone offsets
@@ -112,7 +124,7 @@ export default function TimezoneCompare() {
           Timezone Compare
         </h1>
         <p className="text-lg leading-7 text-gray-500 dark:text-gray-400">
-          Compare current time across different cities and timezones
+          Pick a time in one city and see it in the others
         </p>
       </div>
 
@@ -134,10 +146,14 @@ export default function TimezoneCompare() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="flex-1">
-                <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  htmlFor="base-date"
+                  className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Date: {baseDateTime.toFormat('ccc, LLL dd, yyyy')}
                 </label>
                 <input
+                  id="base-date"
                   type="date"
                   value={baseDateStr}
                   onChange={(e) => setBaseDateStr(e.target.value)}
@@ -156,10 +172,14 @@ export default function TimezoneCompare() {
                 </div>
               </div>
               <div className="flex-1">
-                <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label
+                  htmlFor="base-time"
+                  className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
                   Time: {baseDateTime.toFormat('HH:mm')}
                 </label>
                 <input
+                  id="base-time"
                   type="range"
                   min={0}
                   max={1439}
@@ -207,8 +227,7 @@ export default function TimezoneCompare() {
                   .filter((tz) => !timezones.some((t) => t.city === tz.city))
                   .map((tz) => (
                     <option key={tz.city} value={tz.city}>
-                      {tz.city} (GMT{tz.offset >= 0 ? '+' : ''}
-                      {tz.offset})
+                      {tz.city} ({offsetLabel(tz.timezone)})
                     </option>
                   ))}
               </select>
@@ -233,19 +252,13 @@ export default function TimezoneCompare() {
           {timezones.map((tz, index) => (
             <div
               key={tz.id}
-              onClick={() => {
-                setBaseZone(tz.timezone)
-                const nowInZone = DateTime.now().setZone(tz.timezone)
-                setBaseMinutes(nowInZone.hour * 60 + nowInZone.minute)
-                setBaseDateStr(nowInZone.toFormat('yyyy-LL-dd'))
-              }}
+              onClick={() => selectBase(tz.timezone)}
               onKeyDown={(e) => {
+                // keys pressed on the Remove button inside the card belong to that button
+                if (e.target !== e.currentTarget) return
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault()
-                  setBaseZone(tz.timezone)
-                  const nowInZone = DateTime.now().setZone(tz.timezone)
-                  setBaseMinutes(nowInZone.hour * 60 + nowInZone.minute)
-                  setBaseDateStr(nowInZone.toFormat('yyyy-LL-dd'))
+                  selectBase(tz.timezone)
                 }
               }}
               role="button"
@@ -265,7 +278,7 @@ export default function TimezoneCompare() {
                     removeTimezone(tz.id)
                   }}
                   className="absolute right-4 top-4 rounded-full p-1 text-gray-400 transition-colors hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-400"
-                  aria-label="Remove timezone"
+                  aria-label={`Remove ${tz.city}`}
                 >
                   <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -298,7 +311,7 @@ export default function TimezoneCompare() {
               {/* Time */}
               <div className="mb-4">
                 <div className="text-4xl font-bold tabular-nums text-cyan-600 dark:text-cyan-400">
-                  {mounted ? baseDateTime.setZone(tz.timezone).toFormat('HH:mm:ss') : '--:--:--'}
+                  {mounted ? baseDateTime.setZone(tz.timezone).toFormat('HH:mm') : '--:--'}
                 </div>
                 <div className="mt-2 text-sm text-gray-600 dark:text-gray-400">
                   {mounted ? formatDateForZone(tz.timezone) : 'Loading...'}
@@ -316,8 +329,7 @@ export default function TimezoneCompare() {
                   />
                 </svg>
                 <span>
-                  GMT{tz.offset >= 0 ? '+' : ''}
-                  {tz.offset} • {tz.timezone}
+                  {offsetLabel(tz.timezone)} • {tz.timezone}
                 </span>
               </div>
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { slug } from 'github-slugger'
 import { CoreContent } from 'pliny/utils/contentlayer'
@@ -139,16 +139,30 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
   )
 }
 
-export default function ListLayoutWithTags({
+// useSearchParams() needs a Suspense boundary; the fallback is the same list without
+// URL filters, so the static HTML carries the heading and every link.
+export default function ListLayoutWithTags(props: ListLayoutProps) {
+  return (
+    <Suspense fallback={<ListView {...props} searchParams={new URLSearchParams()} />}>
+      <ListWithParams {...props} />
+    </Suspense>
+  )
+}
+
+function ListWithParams(props: ListLayoutProps) {
+  return <ListView {...props} searchParams={useSearchParams()} />
+}
+
+function ListView({
   posts,
   title,
   initialDisplayPosts = [],
   pagination,
   breadcrumbItems,
-}: ListLayoutProps) {
+  searchParams,
+}: ListLayoutProps & { searchParams: Pick<URLSearchParams, 'get' | 'toString'> }) {
   const router = useRouter()
   const pathname = usePathname()
-  const searchParams = useSearchParams()
   const { trackEvent } = useUmamiEvent()
   const [filtersOpen, setFiltersOpen] = useState(() =>
     Boolean(searchParams.get('tags') || searchParams.get('q'))

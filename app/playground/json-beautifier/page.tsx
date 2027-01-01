@@ -2,18 +2,18 @@
 
 import { useState } from 'react'
 import Link from '@/components/Link'
+import { formatJson } from '@/utils/formatJson'
 
 export default function JsonBeautifier() {
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
 
   const beautifyJson = () => {
     try {
-      const parsed = JSON.parse(input)
-      const beautified = JSON.stringify(parsed, null, 2)
-      setOutput(beautified)
+      setOutput(formatJson(input))
       setError('')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid JSON')
@@ -23,9 +23,7 @@ export default function JsonBeautifier() {
 
   const minifyJson = () => {
     try {
-      const parsed = JSON.parse(input)
-      const minified = JSON.stringify(parsed)
-      setOutput(minified)
+      setOutput(formatJson(input, ''))
       setError('')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid JSON')
@@ -35,11 +33,13 @@ export default function JsonBeautifier() {
 
   const copyToClipboard = async () => {
     try {
+      setCopyFailed(false)
       await navigator.clipboard.writeText(output)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch (err) {
       console.error('Failed to copy:', err)
+      setCopyFailed(true)
     }
   }
 
@@ -70,6 +70,7 @@ export default function JsonBeautifier() {
         <div className="flex items-center gap-3">
           <Link
             href="/playground"
+            aria-label="Back to Playground"
             className="text-cyan-600 hover:text-blue-600 dark:text-cyan-400 dark:hover:text-blue-400"
           >
             <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -87,6 +88,9 @@ export default function JsonBeautifier() {
         </div>
         <p className="text-lg leading-7 text-gray-500 dark:text-gray-400">
           Format, validate, and beautify your JSON data instantly
+        </p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          Runs in your browser. What you paste is not sent or saved by this tool.
         </p>
       </div>
 
@@ -208,10 +212,15 @@ export default function JsonBeautifier() {
                 </button>
               )}
             </div>
+            {copyFailed && (
+              <p role="alert" className="mb-2 text-sm text-red-700 dark:text-red-400">
+                Copy failed. Select the text and copy it yourself.
+              </p>
+            )}
             <div className="relative h-96 w-full overflow-auto rounded-lg border border-gray-300 bg-white p-4 dark:border-gray-600 dark:bg-gray-800">
               {error ? (
                 <div className="flex h-full items-center justify-center">
-                  <div className="text-center">
+                  <div className="text-center" role="alert">
                     <svg
                       className="mx-auto mb-3 h-12 w-12 text-red-500"
                       fill="none"

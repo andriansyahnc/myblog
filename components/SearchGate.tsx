@@ -4,11 +4,10 @@ import { createContext, useCallback, useContext, useEffect, useState, ReactNode 
 import dynamic from 'next/dynamic'
 
 interface SearchGateValue {
-  ready: boolean
   activate: () => void
 }
 
-const SearchGateContext = createContext<SearchGateValue>({ ready: false, activate: () => {} })
+const SearchGateContext = createContext<SearchGateValue>({ activate: () => {} })
 
 export function useSearchGate() {
   return useContext(SearchGateContext)
@@ -25,9 +24,11 @@ const SearchProviderMounted = dynamic(() => import('@/components/SearchProviderM
 })
 
 export default function SearchGate({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(false)
+  // counts requests to open; the palette toggles on each one
+  const [requests, setRequests] = useState(0)
+  const ready = requests > 0
 
-  const activate = useCallback(() => setReady(true), [])
+  const activate = useCallback(() => setRequests((n) => n + 1), [])
 
   useEffect(() => {
     if (ready) return
@@ -43,8 +44,10 @@ export default function SearchGate({ children }: { children: ReactNode }) {
   }, [ready, activate])
 
   return (
-    <SearchGateContext.Provider value={{ ready, activate }}>
-      {ready ? <SearchProviderMounted>{children}</SearchProviderMounted> : children}
+    <SearchGateContext.Provider value={{ activate }}>
+      {/* beside the page, never around it: wrapping would remount it and lose what was typed */}
+      {children}
+      {ready && <SearchProviderMounted requests={requests} />}
     </SearchGateContext.Provider>
   )
 }

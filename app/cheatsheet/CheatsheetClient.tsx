@@ -1,12 +1,11 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import React from 'react'
 import { SiGit, SiDocker, SiMongodb, SiPostgresql } from 'react-icons/si'
 import { IoCopy, IoCheckmark, IoSearch } from 'react-icons/io5'
 import { Listbox, Transition } from '@headlessui/react'
 import { Fragment } from 'react'
-import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut'
 
 // Icon mapping for cheatsheets
 const getCheatsheetIcon = (title: string) => {
@@ -74,7 +73,8 @@ const cheatsheets = [
           { cmd: 'ga', desc: 'git add' },
           { cmd: 'gaa', desc: 'git add --all' },
           { cmd: 'gc', desc: 'git commit' },
-          { cmd: 'gcm', desc: 'git commit -m' },
+          { cmd: 'gcmsg', desc: 'git commit --message' },
+          { cmd: 'gcm', desc: 'git checkout the main branch' },
           { cmd: 'gp', desc: 'git push' },
           { cmd: 'gl', desc: 'git pull' },
           { cmd: 'gst', desc: 'git status' },
@@ -139,11 +139,11 @@ const cheatsheets = [
       {
         title: 'Docker Compose',
         commands: [
-          { cmd: 'docker-compose up', desc: 'Start services' },
-          { cmd: 'docker-compose up -d', desc: 'Start services in background' },
-          { cmd: 'docker-compose down', desc: 'Stop and remove containers' },
-          { cmd: 'docker-compose logs', desc: 'View logs' },
-          { cmd: 'docker-compose ps', desc: 'List containers' },
+          { cmd: 'docker compose up', desc: 'Start services' },
+          { cmd: 'docker compose up -d', desc: 'Start services in background' },
+          { cmd: 'docker compose down', desc: 'Stop and remove containers' },
+          { cmd: 'docker compose logs', desc: 'View logs' },
+          { cmd: 'docker compose ps', desc: 'List containers' },
         ],
       },
     ],
@@ -261,7 +261,10 @@ const cheatsheets = [
           { cmd: 'SELECT * FROM table;', desc: 'Select all records' },
           { cmd: 'SELECT * FROM table WHERE condition;', desc: 'Select with condition' },
           { cmd: 'INSERT INTO table VALUES (...);', desc: 'Insert record' },
-          { cmd: 'UPDATE table SET column=value;', desc: 'Update records' },
+          {
+            cmd: 'UPDATE table SET column=value WHERE condition;',
+            desc: 'Update matching records',
+          },
           { cmd: 'DELETE FROM table WHERE condition;', desc: 'Delete records' },
         ],
       },
@@ -306,7 +309,7 @@ const cheatsheets = [
           { cmd: 'alias ...="cd ../.."', desc: 'Two levels up' },
           { cmd: 'alias g="git"', desc: 'Short git command' },
           { cmd: 'alias gs="git status"', desc: 'Quick git status' },
-          { cmd: 'alias gl="git log --oneline"', desc: 'Compact git log' },
+          { cmd: 'alias glo="git log --oneline"', desc: 'Compact git log' },
         ],
       },
       {
@@ -385,15 +388,17 @@ export default function CheatSheet() {
   )
 
   const [searchQuery, setSearchQuery] = useState('')
-  const searchInputRef = useRef<HTMLInputElement>(null)
+  const [copyFailed, setCopyFailed] = useState(false)
 
-  // Keyboard shortcut to focus search
-  useKeyboardShortcut('k', () => {
-    searchInputRef.current?.focus()
-  })
-
-  const copyToClipboard = (cmd: string) => {
-    navigator.clipboard.writeText(cmd)
+  const copyToClipboard = async (cmd: string) => {
+    // tick only after the clipboard took it: pasting an older command into a terminal is worse
+    try {
+      await navigator.clipboard.writeText(cmd)
+    } catch {
+      setCopyFailed(true)
+      return
+    }
+    setCopyFailed(false)
     setCopiedCmd(cmd)
 
     // Haptic feedback on mobile
@@ -525,9 +530,9 @@ export default function CheatSheet() {
             <div className="relative w-full max-w-md">
               <IoSearch className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
               <input
-                ref={searchInputRef}
+                aria-label="Search commands"
                 type="text"
-                placeholder="Search commands... (Cmd+K)"
+                placeholder="Search commands..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full rounded-lg border border-gray-300 bg-white py-3 pl-10 pr-4 text-sm transition-all placeholder:text-gray-400 hover:border-cyan-500 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:border-gray-600 dark:bg-gray-800 dark:hover:border-cyan-400 dark:focus:border-cyan-400 dark:focus:ring-cyan-400 dark:focus:ring-offset-gray-900"
@@ -552,6 +557,18 @@ export default function CheatSheet() {
                 </h2>
               </div>
 
+              {copyFailed && (
+                <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+                  Copy failed. Select the command and copy it yourself.
+                </p>
+              )}
+
+              {filteredSheet?.sections.length === 0 && (
+                <p role="status" className="text-gray-600 dark:text-gray-400">
+                  No commands in this sheet match your search.
+                </p>
+              )}
+
               {filteredSheet?.sections.map((section) => (
                 <div
                   key={section.title}
@@ -560,43 +577,37 @@ export default function CheatSheet() {
                   <h3 className="mb-4 text-xl font-bold text-gray-900 dark:text-gray-100">
                     {section.title}
                   </h3>
-                  {section.commands.length === 0 ? (
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      No commands found matching your search.
-                    </p>
-                  ) : (
-                    <div className="space-y-3">
-                      {section.commands.map((command, idx) => (
-                        <div
-                          key={idx}
-                          className="group rounded-lg border border-gray-200 bg-gray-50 p-4 transition-all focus-within:ring-2 focus-within:ring-cyan-500 hover:border-cyan-500 hover:shadow-md dark:border-gray-600 dark:bg-gray-700/50 dark:focus-within:ring-cyan-400 dark:hover:border-cyan-400"
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex-1">
-                              <div className="font-mono text-sm font-medium text-cyan-600 dark:text-cyan-400">
-                                {command.cmd}
-                              </div>
-                              <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                                {command.desc}
-                              </div>
+                  <div className="space-y-3">
+                    {section.commands.map((command, idx) => (
+                      <div
+                        key={idx}
+                        className="group rounded-lg border border-gray-200 bg-gray-50 p-4 transition-all focus-within:ring-2 focus-within:ring-cyan-500 hover:border-cyan-500 hover:shadow-md dark:border-gray-600 dark:bg-gray-700/50 dark:focus-within:ring-cyan-400 dark:hover:border-cyan-400"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex-1">
+                            <div className="font-mono text-sm font-medium text-cyan-600 dark:text-cyan-400">
+                              {command.cmd}
                             </div>
-                            <button
-                              onClick={() => copyToClipboard(command.cmd)}
-                              className="flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 bg-white transition-all hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-cyan-500 dark:border-gray-600 dark:bg-gray-600 dark:hover:bg-gray-500 dark:focus-visible:ring-cyan-400"
-                              title="Copy to clipboard"
-                              aria-label={`Copy ${command.cmd}`}
-                            >
-                              {copiedCmd === command.cmd ? (
-                                <IoCheckmark className="h-4 w-4 text-green-600 dark:text-green-400" />
-                              ) : (
-                                <IoCopy className="h-4 w-4 text-gray-600 group-hover:text-cyan-600 dark:text-gray-400 dark:group-hover:text-cyan-400" />
-                              )}
-                            </button>
+                            <div className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                              {command.desc}
+                            </div>
                           </div>
+                          <button
+                            onClick={() => copyToClipboard(command.cmd)}
+                            className="flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 bg-white transition-all hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-cyan-500 dark:border-gray-600 dark:bg-gray-600 dark:hover:bg-gray-500 dark:focus-visible:ring-cyan-400"
+                            title="Copy to clipboard"
+                            aria-label={`Copy ${command.cmd}`}
+                          >
+                            {copiedCmd === command.cmd ? (
+                              <IoCheckmark className="h-4 w-4 text-green-600 dark:text-green-400" />
+                            ) : (
+                              <IoCopy className="h-4 w-4 text-gray-600 group-hover:text-cyan-600 dark:text-gray-400 dark:group-hover:text-cyan-400" />
+                            )}
+                          </button>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>

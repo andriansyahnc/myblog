@@ -16,6 +16,8 @@ interface FormDataItem {
   enabled: boolean
 }
 
+const DEMO_HOST = 'jsonplaceholder.typicode.com'
+
 type BodyType = 'none' | 'json' | 'form-data' | 'x-www-form-urlencoded' | 'raw'
 
 interface ApiResponse {
@@ -39,6 +41,9 @@ export default function ApiTester() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [responseTime, setResponseTime] = useState<number | null>(null)
+
+  // the site's Content Security Policy blocks every other host
+  const allowedUrl = url.startsWith(`https://${DEMO_HOST}/`)
 
   const addHeader = () => {
     setHeaders([...headers, { key: '', value: '', enabled: true }])
@@ -219,7 +224,8 @@ export default function ApiTester() {
           </Link>
         </div>
         <p className="text-lg leading-7 text-gray-500 dark:text-gray-400">
-          Test HTTP requests and explore APIs - A lightweight Postman alternative
+          A request demo. It only calls {DEMO_HOST}; other hosts are blocked by this site's security
+          policy. Do not paste real tokens.
         </p>
       </div>
 
@@ -228,8 +234,9 @@ export default function ApiTester() {
           <div className="space-y-4">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Request</h2>
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <select
+                aria-label="Method"
                 value={method}
                 onChange={(e) => setMethod(e.target.value)}
                 className="rounded-md border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
@@ -245,16 +252,23 @@ export default function ApiTester() {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="Enter URL"
-                className="flex-1 rounded-md border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                aria-label="Request URL"
+                spellCheck={false}
+                className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
               />
               <button
                 onClick={sendRequest}
-                disabled={loading || !url}
-                className="rounded-md bg-primary-500 px-6 py-2 font-semibold text-white hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={loading || !allowedUrl}
+                className="rounded-md bg-primary-700 px-6 py-2 font-semibold text-white hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? 'Sending...' : 'Send'}
               </button>
             </div>
+            {!allowedUrl && (
+              <p role="status" className="text-sm text-red-700 dark:text-red-400">
+                Use a URL that starts with https://{DEMO_HOST}/
+              </p>
+            )}
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
@@ -270,6 +284,7 @@ export default function ApiTester() {
                 <div key={index} className="flex gap-2">
                   <input
                     type="checkbox"
+                    aria-label={`Use row ${index + 1}`}
                     checked={header.enabled}
                     onChange={(e) => updateHeader(index, 'enabled', e.target.checked)}
                     className="h-5 w-5 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
@@ -279,18 +294,24 @@ export default function ApiTester() {
                     value={header.key}
                     onChange={(e) => updateHeader(index, 'key', e.target.value)}
                     placeholder="Key"
-                    className="flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                    aria-label={`Key ${index + 1}`}
+                    spellCheck={false}
+                    className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                   />
                   <input
                     type="text"
                     value={header.value}
                     onChange={(e) => updateHeader(index, 'value', e.target.value)}
                     placeholder="Value"
-                    className="flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                    aria-label={`Value ${index + 1}`}
+                    spellCheck={false}
+                    autoComplete="off"
+                    className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                   />
                   <button
                     onClick={() => removeHeader(index)}
-                    className="text-red-500 hover:text-red-600"
+                    aria-label={`Remove row ${index + 1}`}
+                    className="text-red-700 hover:text-red-800 dark:text-red-400"
                   >
                     ✕
                   </button>
@@ -302,7 +323,7 @@ export default function ApiTester() {
               <div className="space-y-3">
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Body</h3>
 
-                <div className="flex gap-2 border-b border-gray-300 dark:border-gray-600">
+                <div className="flex flex-wrap gap-2 border-b border-gray-300 dark:border-gray-600">
                   {(
                     ['none', 'json', 'form-data', 'x-www-form-urlencoded', 'raw'] as BodyType[]
                   ).map((type) => (
@@ -353,6 +374,7 @@ export default function ApiTester() {
                       <div key={index} className="flex gap-2">
                         <input
                           type="checkbox"
+                          aria-label={`Use row ${index + 1}`}
                           checked={item.enabled}
                           onChange={(e) => updateFormDataItem(index, 'enabled', e.target.checked)}
                           className="h-5 w-5 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
@@ -362,18 +384,24 @@ export default function ApiTester() {
                           value={item.key}
                           onChange={(e) => updateFormDataItem(index, 'key', e.target.value)}
                           placeholder="Key"
-                          className="flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                          aria-label={`Key ${index + 1}`}
+                          spellCheck={false}
+                          className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                         />
                         <input
                           type="text"
                           value={item.value}
                           onChange={(e) => updateFormDataItem(index, 'value', e.target.value)}
                           placeholder="Value"
-                          className="flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                          aria-label={`Value ${index + 1}`}
+                          spellCheck={false}
+                          autoComplete="off"
+                          className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                         />
                         <button
                           onClick={() => removeFormDataItem(index)}
-                          className="text-red-500 hover:text-red-600"
+                          aria-label={`Remove row ${index + 1}`}
+                          className="text-red-700 hover:text-red-800 dark:text-red-400"
                         >
                           ✕
                         </button>

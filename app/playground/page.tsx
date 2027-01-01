@@ -11,13 +11,13 @@ export const metadata: Metadata = genPageMetadata({
 const liveProjects = [
   {
     title: 'JSON Beautifier',
-    description: 'Format, validate, and beautify JSON data with syntax highlighting',
+    description: 'Format, validate, and beautify JSON data',
     href: '/playground/json-beautifier',
     tags: ['JSON', 'Formatter', 'Developer Tools'],
   },
   {
     title: 'Timezone Compare',
-    description: 'Compare current time across different cities and timezones in real-time',
+    description: 'Compare current time across different cities and timezones',
     href: '/playground/timezone-compare',
     tags: ['Time', 'Timezone', 'Utility'],
   },

@@ -31,6 +31,7 @@ export function genPageMetadata({
 
   return {
     title,
+    description: description || siteMetadata.description,
     ...rest,
     alternates: {
       ...alternates,
@@ -48,6 +49,7 @@ export function genPageMetadata({
     },
     twitter: {
       title: `${title} | ${siteMetadata.title}`,
+      description: description || siteMetadata.description,
       card: 'summary_large_image',
       images: defaultImages,
       ...twitter,

@@ -13,11 +13,12 @@ export default function BlogError({
         Unable to load blog content
       </h2>
       <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">
-        {error.message || 'Please try again.'}
+        This page failed to load. Try again, or go back later.
+        {error.digest && ` Reference: ${error.digest}`}
       </p>
       <button
         onClick={reset}
-        className="mt-6 rounded-lg bg-cyan-600 px-4 py-2 font-medium text-white transition hover:bg-cyan-700"
+        className="mt-6 rounded-lg bg-cyan-700 px-4 py-2 font-medium text-white transition hover:bg-cyan-800"
       >
         Retry
       </button>

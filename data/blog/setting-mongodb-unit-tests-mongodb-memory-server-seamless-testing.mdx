@@ -3,7 +3,7 @@ title: 'Setting Up MongoDB Unit Tests with mongodb-memory-server for Seamless Te
 tags: ['mongodb', 'testing', 'nodejs']
 summary: 'In this article, we explore how to implement mongodb-memory-server to simplify and optimize your MongoDB unit tests. By using an in-memory MongoDB instance, you can run tests in isolation without affecting your production database. We walk through configuring MongoDB for production and testing environments, creating a schema, setting up the necessary tests, and adding debugging capabilities for troubleshooting. This setup ensures fast, reliable, and independent unit tests for your MongoDB projects.'
 date: '2024-10-23'
-lastmod: '2026-07-19'
+lastmod: '2027-01-01'
 draft: false
 ---
 
@@ -21,6 +21,13 @@ Advantages of using mongodb-memory-server:
 - No external dependencies: Tests run without needing a running MongoDB server.
 - Fast test execution: Since everything runs in-memory, tests complete faster.
 
+Install the packages first. The first test run also downloads a MongoDB binary, which is large, so do it on a good connection.
+
+```bash
+npm install mongoose
+npm install --save-dev mongodb-memory-server jest
+```
+
 ## Setting Up MongoDB for Production
 
 Let’s first configure how MongoDB works in production. In your src/provider/mongodb.js, you’ll find the following:
@@ -28,7 +35,7 @@ Let’s first configure how MongoDB works in production. In your src/provider/mo
 ```js
 const mongoose = require('mongoose')
 
-// define your connection string here
+const connectionString = process.env.MONGO_URL
 
 if (process.env.NODE_ENV !== 'test') {
   const connectToDatabase = async () => {
@@ -42,7 +49,7 @@ if (process.env.NODE_ENV !== 'test') {
   }
 
   connectToDatabase().catch((error) => {
-    logger.error(`Initial connection failed: ${error.message}`)
+    console.error(`Initial connection failed: ${error.message}`)
     process.exit(1)
   })
 }
@@ -50,7 +57,7 @@ if (process.env.NODE_ENV !== 'test') {
 module.exports = mongoose
 ```
 
-This code handles connecting to a live MongoDB instance using environment variables for authentication.
+Outside tests, this connects to the instance in `MONGO_URL`.
 
 ## Using mongodb-memory-server for Testing
 
@@ -72,9 +79,8 @@ const startMemoryServer = async () => {
 }
 
 const connect = async () => {
-  await startMemoryServer().catch((error) => {
-    console.error('Failed to start MongoDB Memory Server:', error)
-  })
+  // let a startup failure fail the test run with its real cause
+  await startMemoryServer()
   const uri = mongod.getUri()
 
   // Note: useNewUrlParser and useUnifiedTopology are deprecated no-ops in
@@ -112,10 +118,10 @@ Key Parts of the Setup:
 
 ## Create Your Schema
 
-Let’s create a simple schema for testing. Here's a basic User schema:
+Let’s create a simple schema for testing. Here's a basic User schema, in `src/models/user.js`:
 
 ```js
-const mongoose = require('../src/provider/mongodb')
+const mongoose = require('../provider/mongodb')
 
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true },

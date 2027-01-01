@@ -53,13 +53,17 @@ export default function TrackReadingHistory({ slug, path, title, date }: TrackRe
       viewedAt: new Date().toISOString(),
     }
 
-    const raw = window.localStorage.getItem(READING_HISTORY_KEY)
-    const parsed = parseReadingHistory(raw)
+    try {
+      const raw = window.localStorage.getItem(READING_HISTORY_KEY)
+      const parsed = parseReadingHistory(raw)
 
-    const deduped = parsed.filter((item) => item.slug !== slug)
-    const nextHistory = [nextItem, ...deduped].slice(0, MAX_HISTORY_ITEMS)
+      const deduped = parsed.filter((item) => item.slug !== slug)
+      const nextHistory = [nextItem, ...deduped].slice(0, MAX_HISTORY_ITEMS)
 
-    window.localStorage.setItem(READING_HISTORY_KEY, JSON.stringify(nextHistory))
+      window.localStorage.setItem(READING_HISTORY_KEY, JSON.stringify(nextHistory))
+    } catch {
+      // storage blocked or full: skip the history, keep the page
+    }
   }, [date, path, slug, title])
 
   return null

@@ -57,7 +57,8 @@ async function handler(request: NextRequest, context: { params: Promise<Record<s
     return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
   }
 
-  if (typeof email !== 'string' || !EMAIL_RE.test(email)) {
+  // the length check comes first: the pattern backtracks badly on very long input
+  if (typeof email !== 'string' || email.length > 254 || !EMAIL_RE.test(email)) {
     return NextResponse.json({ error: 'A valid email address is required' }, { status: 400 })
   }
 

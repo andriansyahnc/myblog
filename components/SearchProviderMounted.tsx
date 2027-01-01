@@ -1,27 +1,23 @@
 'use client'
 
-import { ReactNode, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useKBar } from 'kbar'
 import { SearchProvider, SearchConfig } from 'pliny/search'
 import siteMetadata from '@/data/siteMetadata'
 
-// Opens the palette once, right after this (dynamically-imported) module
-// mounts — so the interaction that triggered loading it still feels like
-// it opened search immediately, not like a no-op.
-function AutoOpenOnMount() {
+function ToggleOnRequest({ requests }: { requests: number }) {
   const { query } = useKBar()
   useEffect(() => {
     query.toggle()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [requests])
   return null
 }
 
-export default function SearchProviderMounted({ children }: { children: ReactNode }) {
+export default function SearchProviderMounted({ requests }: { requests: number }) {
   return (
     <SearchProvider searchConfig={siteMetadata.search as SearchConfig}>
-      <AutoOpenOnMount />
-      {children}
+      <ToggleOnRequest requests={requests} />
     </SearchProvider>
   )
 }

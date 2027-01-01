@@ -12,7 +12,6 @@ import siteMetadata from '@/data/siteMetadata'
 import ScrollTopAndComment from '@/components/ScrollTopAndComment'
 import Breadcrumb from '@/components/Breadcrumb'
 import { formatDate } from 'pliny/utils/formatDate'
-import { formatRelativeDate } from '@/utils/formatRelativeDate'
 import TrackReadingHistory from '@/components/TrackReadingHistory'
 import PostScrollDepthTracker from '@/components/PostScrollDepthTracker'
 import { BlogPostingSchema, BreadcrumbListSchema } from '@/components/seo/JsonLd'
@@ -149,7 +148,7 @@ export default function PostLayout({
                   <time dateTime={date} className="flex items-center gap-1.5">
                     <CalendarIcon />
                     <span title={formatDate(date, siteMetadata.locale)}>
-                      {formatRelativeDate(date, siteMetadata.locale)}
+                      {formatDate(date, siteMetadata.locale)}
                     </span>
                   </time>
                   {lastmod && lastmod.slice(0, 10) !== date.slice(0, 10) && (

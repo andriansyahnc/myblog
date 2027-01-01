@@ -97,7 +97,7 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
               <span
                 key={page}
                 aria-current="page"
-                className="rounded-md bg-cyan-400 px-3 py-2 text-sm font-semibold text-dark-bg hover:bg-cyan-300"
+                className="rounded-md bg-gray-950 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-800 dark:bg-gray-50 dark:text-gray-950 dark:hover:bg-gray-200"
               >
                 {page}
               </span>
@@ -428,6 +428,11 @@ function ListView({
                       {readingTime && <span className="block">{readingTime.text}</span>}
                     </div>
                     <div className="space-y-2">
+                      {post.claim && (
+                        <p className="text-sm font-semibold">
+                          {post.said}: <span className="claim text-3xl">{post.claim}</span>
+                        </p>
+                      )}
                       <h2 className="text-xl font-bold leading-snug">
                         <Link
                           href={`/${path}`}

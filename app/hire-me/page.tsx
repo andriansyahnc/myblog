@@ -93,7 +93,7 @@ export default function HireMe() {
               href={siteMetadata.booking}
               event={UMAMI_EVENTS.HIRE_ME_CTA_CLICK}
               eventData={{ source: 'booking' }}
-              className="inline-flex items-center justify-center rounded-xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-dark-bg shadow-md transition-opacity hover:bg-cyan-300 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+              className="inline-flex items-center justify-center rounded-xl bg-gray-950 px-6 py-3 text-sm font-semibold text-white shadow-md transition-opacity hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:bg-gray-50 dark:text-gray-950 dark:hover:bg-gray-200 dark:focus:ring-offset-gray-900"
             >
               Book a call →
             </TrackedLink>
@@ -163,7 +163,7 @@ export default function HireMe() {
                 href={siteMetadata.booking}
                 event={UMAMI_EVENTS.HIRE_ME_CTA_CLICK}
                 eventData={{ source: 'booking' }}
-                className="inline-flex items-center justify-center rounded-xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-dark-bg shadow-md transition-opacity hover:bg-cyan-300 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+                className="inline-flex items-center justify-center rounded-xl bg-gray-950 px-6 py-3 text-sm font-semibold text-white shadow-md transition-opacity hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:bg-gray-50 dark:text-gray-950 dark:hover:bg-gray-200 dark:focus:ring-offset-gray-900"
               >
                 Book a call →
               </TrackedLink>

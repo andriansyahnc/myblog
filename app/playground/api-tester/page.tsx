@@ -259,7 +259,7 @@ export default function ApiTester() {
               <button
                 onClick={sendRequest}
                 disabled={loading || !allowedUrl}
-                className="rounded-md bg-primary-700 px-6 py-2 font-semibold text-white hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-md bg-gray-950 px-6 py-2 font-semibold text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-50 dark:text-gray-950 dark:hover:bg-gray-200"
               >
                 {loading ? 'Sending...' : 'Send'}
               </button>

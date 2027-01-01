@@ -126,7 +126,7 @@ export default function JsonBeautifier() {
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={beautifyJson}
-                className="flex-1 rounded-lg bg-cyan-400 px-6 py-3 font-medium text-dark-bg shadow-md transition-all hover:bg-cyan-300"
+                className="flex-1 rounded-lg bg-gray-950 px-6 py-3 font-medium text-white shadow-md transition-all hover:bg-gray-800 dark:bg-gray-50 dark:text-gray-950 dark:hover:bg-gray-200"
               >
                 Beautify
               </button>
@@ -149,7 +149,7 @@ export default function JsonBeautifier() {
           <div className="hidden lg:flex lg:flex-col lg:items-center lg:justify-center lg:gap-4 lg:px-4">
             <button
               onClick={beautifyJson}
-              className="w-full rounded-lg bg-cyan-400 px-6 py-3 font-medium text-dark-bg shadow-md transition-all hover:bg-cyan-300"
+              className="w-full rounded-lg bg-gray-950 px-6 py-3 font-medium text-white shadow-md transition-all hover:bg-gray-800 dark:bg-gray-50 dark:text-gray-950 dark:hover:bg-gray-200"
             >
               Beautify
             </button>

@@ -18,7 +18,7 @@ export default function BlogError({
       </p>
       <button
         onClick={reset}
-        className="mt-6 rounded-lg bg-cyan-700 px-4 py-2 font-medium text-white transition hover:bg-cyan-800"
+        className="mt-6 rounded-lg bg-gray-950 px-4 py-2 font-medium text-white transition hover:bg-gray-800 dark:bg-gray-50 dark:text-gray-950 dark:hover:bg-gray-200"
       >
         Retry
       </button>

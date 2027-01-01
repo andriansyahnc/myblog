@@ -356,7 +356,7 @@ export default function UsesClient() {
             onClick={() => setSelectedCategory(null)}
             className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
               selectedCategory === null
-                ? 'bg-cyan-700 text-white'
+                ? 'bg-gray-950 text-white hover:bg-gray-800 dark:bg-gray-50 dark:text-gray-950 dark:hover:bg-gray-200'
                 : 'border border-gray-300 bg-white text-gray-700 hover:border-cyan-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-cyan-400'
             }`}
           >
@@ -370,7 +370,7 @@ export default function UsesClient() {
               }
               className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
                 selectedCategory === category.title
-                  ? 'bg-cyan-700 text-white'
+                  ? 'bg-gray-950 text-white hover:bg-gray-800 dark:bg-gray-50 dark:text-gray-950 dark:hover:bg-gray-200'
                   : 'border border-gray-300 bg-white text-gray-700 hover:border-cyan-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-cyan-400'
               }`}
             >

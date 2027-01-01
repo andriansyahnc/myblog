@@ -81,7 +81,7 @@ const projectsData: Project[] = [
     description: `Business intelligence and data analytics platform for strategic decision-making and IT infrastructure optimization.`,
     imgSrc: '/static/images/gtmvision.png',
     role: 'Software Developer',
-    period: '2016 - 2018',
+    period: '2015 - 2018',
     techStack: ['Drupal 7', 'Node.js', 'Python', 'Jenkins'],
     category: 'consulting',
     company: 'Transformative Inventions',

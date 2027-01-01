@@ -1,3 +1,4 @@
+import ClaimBlock from '@/components/ClaimBlock'
 import Link from '@/components/Link'
 import siteMetadata from '@/data/siteMetadata'
 import projectsData from '@/data/projectsData'
@@ -77,16 +78,16 @@ export default function Home({ posts }: { posts: Post[] }) {
       </div>
       {claims.map(({ slug, title, said, claim, truth }) => (
         <Link key={slug} href={`/blog/${slug}`} className="focus-ring bleed group block">
-          <div className="bg-cyan-400 px-4 pb-6 pt-8 text-gray-950 sm:px-[5vw] sm:pt-12">
-            {said && <p className="text-lg font-semibold">{said}:</p>}
-            <p className="claim text-[clamp(5rem,22vw,20rem)]">{claim}</p>
-          </div>
-          <div className="bg-gray-950 px-4 pb-8 pt-6 sm:px-[5vw]">
-            <p className="max-w-[26ch] text-2xl font-extrabold leading-tight text-white group-hover:underline sm:text-4xl">
-              {truth}
+          <ClaimBlock
+            said={said}
+            claim={claim as string}
+            truth={truth}
+            claimClassName="text-[clamp(5rem,22vw,20rem)]"
+          >
+            <p className="mt-2 text-sm font-semibold text-[#35d46a] underline dark:text-[#11743a]">
+              {title}
             </p>
-            <p className="mt-2 text-sm font-semibold text-[#35d46a] underline">{title}</p>
-          </div>
+          </ClaimBlock>
         </Link>
       ))}
 

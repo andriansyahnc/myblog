@@ -12,7 +12,7 @@ const siteMetadata = {
   theme: 'system', // system, dark or light
   siteUrl: 'https://nc-andriansyah.me',
   siteRepo: 'https://github.com/andriansyahnc/myblog',
-  siteLogo: '/static/images/logo.png',
+  siteLogo: '/static/images/mark.png',
   // Dynamically generated (app/api/og/route.tsx) — the static file this
   // used to point at (twitter-card.png) didn't exist in public/.
   socialBanner: '/api/og',

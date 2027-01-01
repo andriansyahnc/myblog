@@ -3,8 +3,6 @@ import { allCoreContent, sortPosts } from 'pliny/utils/contentlayer'
 import { allBlogs } from 'contentlayer/generated'
 import { genPageMetadata } from 'app/seo'
 import { Metadata } from 'next'
-import { Suspense } from 'react'
-import SkeletonCard from '@/components/SkeletonCard'
 
 const POSTS_PER_PAGE = 12
 
@@ -23,22 +21,12 @@ export default function BlogPage() {
   }
 
   return (
-    <Suspense
-      fallback={
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))}
-        </div>
-      }
-    >
-      <ListLayout
-        posts={posts}
-        initialDisplayPosts={initialDisplayPosts}
-        pagination={pagination}
-        title="All Articles"
-        breadcrumbItems={[{ label: 'Home', href: '/' }, { label: 'Articles' }]}
-      />
-    </Suspense>
+    <ListLayout
+      posts={posts}
+      initialDisplayPosts={initialDisplayPosts}
+      pagination={pagination}
+      title="All Articles"
+      breadcrumbItems={[{ label: 'Home', href: '/' }, { label: 'Articles' }]}
+    />
   )
 }

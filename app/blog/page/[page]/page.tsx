@@ -3,10 +3,11 @@ import { allCoreContent, sortPosts } from 'pliny/utils/contentlayer'
 import { allBlogs } from 'contentlayer/generated'
 import { genPageMetadata } from 'app/seo'
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
-import SkeletonCard from '@/components/SkeletonCard'
 
 const POSTS_PER_PAGE = 12
+
+// unknown pages and tags are a 404, not an empty list
+export const dynamicParams = false
 
 export async function generateMetadata(props: {
   params: Promise<{ page: string }>
@@ -42,21 +43,11 @@ export default async function Page(props: { params: Promise<{ page: string }> })
   }
 
   return (
-    <Suspense
-      fallback={
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))}
-        </div>
-      }
-    >
-      <ListLayout
-        posts={posts}
-        initialDisplayPosts={initialDisplayPosts}
-        pagination={pagination}
-        title="All Articles"
-      />
-    </Suspense>
+    <ListLayout
+      posts={posts}
+      initialDisplayPosts={initialDisplayPosts}
+      pagination={pagination}
+      title="All Articles"
+    />
   )
 }

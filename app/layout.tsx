@@ -1,7 +1,7 @@
 import 'css/tailwind.css'
 
 import { Anton } from 'next/font/google'
-import { Analytics, AnalyticsConfig } from 'pliny/analytics'
+import type { AnalyticsConfig } from 'pliny/analytics'
 import SearchGate from '@/components/SearchGate'
 import Header from '@/components/Header'
 import SectionContainer from '@/components/SectionContainer'
@@ -9,7 +9,7 @@ import Footer from '@/components/Footer'
 import siteMetadata from '@/data/siteMetadata'
 import { ThemeProviders } from './theme-providers'
 import { Metadata } from 'next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
+import Insights from '@/components/Insights'
 import { WebSiteSchema } from '@/components/seo/JsonLd'
 import Script from 'next/script'
 
@@ -67,6 +67,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const analyticsConfig = siteMetadata.analytics as AnalyticsConfig
   const umamiWebsiteId = analyticsConfig?.umamiAnalytics?.umamiWebsiteId
+  const umamiSrc =
+    (analyticsConfig?.umamiAnalytics as { src?: string } | undefined)?.src ??
+    'https://analytics.umami.is/script.js'
   const enableUmamiInDev = process.env.NEXT_PUBLIC_ENABLE_UMAMI_DEV === 'true'
 
   return (
@@ -96,13 +99,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Script
             id="umami-dev"
             data-website-id={umamiWebsiteId}
+            data-exclude-search="true"
             src="https://analytics.umami.is/script.js"
             strategy="afterInteractive"
           />
         )}
-        <SpeedInsights />
+        <Insights />
         <ThemeProviders>
-          <Analytics analyticsConfig={analyticsConfig} />
+          {/* our own tag, not pliny's <Analytics>: it cannot leave query strings out */}
+          {process.env.NODE_ENV === 'production' && umamiWebsiteId && (
+            <Script
+              data-website-id={umamiWebsiteId}
+              data-exclude-search="true"
+              src={umamiSrc}
+              strategy="afterInteractive"
+            />
+          )}
           <div className="flex min-h-screen flex-col justify-between font-sans">
             <SearchGate>
               <Header />

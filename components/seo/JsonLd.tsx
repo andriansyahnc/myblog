@@ -38,7 +38,7 @@ interface BlogPost {
 
 export function BlogPostingSchema({ post, siteUrl }: { post: BlogPost; siteUrl: string }) {
   const rawImage = Array.isArray(post.images) ? post.images[0] : post.images
-  const image = absoluteUrl(siteUrl, rawImage || '/static/images/twitter-card.png')
+  const image = absoluteUrl(siteUrl, rawImage || `/api/og?title=${encodeURIComponent(post.title)}`)
   const url = `${siteUrl}/blog/${post.slug}`
 
   const schema = {
@@ -55,12 +55,9 @@ export function BlogPostingSchema({ post, siteUrl }: { post: BlogPost; siteUrl: 
       name: post.author || 'M Andriansyah Nurcahya (NC)',
     },
     publisher: {
-      '@type': 'Organization',
-      name: "NC's Daily Tech",
-      logo: {
-        '@type': 'ImageObject',
-        url: `${siteUrl}/static/images/logo.png`,
-      },
+      '@type': 'Person',
+      name: 'Andriansyah Nurcahya',
+      url: `${siteUrl}/about`,
     },
     mainEntityOfPage: {
       '@type': 'WebPage',

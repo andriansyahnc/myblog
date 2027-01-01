@@ -4,7 +4,7 @@ export const metadata = genPageMetadata({
   title: 'JSON Beautifier - Playground',
   path: '/playground/json-beautifier',
   description:
-    'Format, validate, and beautify JSON data with syntax highlighting. Free online JSON formatter and validator.',
+    'Format, validate, and beautify JSON data. Free online JSON formatter and validator.',
 })
 
 export default function JsonBeautifierLayout({ children }: { children: React.ReactNode }) {

@@ -1,5 +1,6 @@
 'use client'
 
+import { slug } from 'github-slugger'
 import Link from '@/components/Link'
 import { UMAMI_EVENTS } from '@/data/umamiEvents'
 
@@ -18,11 +19,12 @@ interface RelatedPostsProps {
 
 export default function RelatedPosts({ currentTags, allPosts, currentSlug }: RelatedPostsProps) {
   // Find posts with shared tags, excluding current post
+  const current = currentTags.map((tag) => slug(tag))
   const relatedPosts = allPosts
     .filter((post) => post.slug !== currentSlug)
     .map((post) => ({
       post,
-      sharedTagCount: post.tags.filter((tag) => currentTags.includes(tag)).length,
+      sharedTagCount: post.tags.filter((tag) => current.includes(slug(tag))).length,
     }))
     .filter((item) => item.sharedTagCount > 0)
     .sort((a, b) => b.sharedTagCount - a.sharedTagCount)
@@ -52,9 +54,11 @@ export default function RelatedPosts({ currentTags, allPosts, currentSlug }: Rel
               {post.title}
             </h3>
             {post.summary && (
-              <p className="mb-3 line-clamp-2 flex-1 text-xs text-gray-600 dark:text-gray-400">
-                {post.summary}
-              </p>
+              <div className="mb-3 flex-1">
+                <p className="line-clamp-2 text-xs text-gray-600 dark:text-gray-400">
+                  {post.summary}
+                </p>
+              </div>
             )}
             <div className="flex flex-wrap gap-1">
               {post.tags.slice(0, 3).map((tag) => (

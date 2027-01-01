@@ -44,7 +44,7 @@ const FEATURED_WORK = projectsData
   .slice(0, MAX_DISPLAY)
 
 const linkClass =
-  'focus-ring rounded font-medium text-cyan-600 dark:text-cyan-400 underline underline-offset-4 hover:text-cyan-300'
+  'focus-ring rounded font-medium text-cyan-600 dark:text-cyan-400 underline underline-offset-4 hover:text-cyan-800 dark:hover:text-cyan-300'
 
 const sectionClass = 'border-t border-gray-200 dark:border-gray-800 py-12'
 

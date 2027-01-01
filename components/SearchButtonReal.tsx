@@ -19,7 +19,10 @@ export default function SearchButtonReal() {
 
   return (
     <span data-umami-event={UMAMI_EVENTS.SEARCH_OPEN}>
-      <SearchButtonWrapper aria-label="Search">
+      <SearchButtonWrapper
+        aria-label="Search"
+        className="focus-ring inline-flex h-11 w-11 items-center justify-center rounded-lg"
+      >
         <SearchIcon />
       </SearchButtonWrapper>
     </span>

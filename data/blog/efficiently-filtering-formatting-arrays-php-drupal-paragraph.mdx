@@ -8,7 +8,7 @@ draft: true
 
 When working with multidimensional arrays in PHP, especially in the context of Drupal, you might face the challenge of filtering out null values from fields derived from a Drupal Paragraph entity. This guide will show you how to efficiently filter and format such data, ensuring that only the meaningful content remains.
 
-### The Challenge
+## The Challenge
 
 Imagine you have an array of data where some fields come from a Drupal Paragraph entity. Some of these fields might be null, and you want to filter out any fields where all values are null. Here’s an example:
 
@@ -23,7 +23,7 @@ $data = [
 
 In this example, field_2 is null for all entries. Our goal is to remove field_2 from the final result and only keep fields with actual data.
 
-### The Solution
+## The Solution
 
 We can solve this by iterating over the data, building a result array, and then filtering out keys with only null values.
 
@@ -82,6 +82,6 @@ class A B C
 field1 1 2 3
 ```
 
-### Conclusion
+## Conclusion
 
 By following these steps, you can efficiently filter and format multidimensional arrays in PHP, especially when dealing with Drupal Paragraph fields. This method ensures that only relevant data is processed and displayed, making your code concise and efficient. The key takeaway is that filtering and formatting can be done in a single pass, optimizing both performance and readability.

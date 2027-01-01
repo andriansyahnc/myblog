@@ -54,7 +54,10 @@ export default function Footer() {
         </div>
 
         {/* Tools & Resources */}
-        <nav className="flex flex-col items-center gap-4 text-sm sm:flex-row sm:flex-wrap sm:justify-center sm:gap-0 sm:gap-3">
+        <nav
+          aria-label="Tools and resources"
+          className="flex flex-col items-center gap-4 text-sm sm:flex-row sm:flex-wrap sm:justify-center sm:gap-0 sm:gap-3"
+        >
           <span className="w-full text-center font-semibold text-gray-700 dark:text-gray-300 sm:w-auto">
             Tools & Resources:
           </span>
@@ -79,6 +82,15 @@ export default function Footer() {
           <Link href="/uses" className={`text-gray-700 dark:text-gray-300 ${footerLinkClass}`}>
             Uses
           </Link>
+          <span className="hidden text-gray-400 sm:inline" aria-hidden="true">
+            •
+          </span>
+          <a
+            href="/static/cv.pdf"
+            className={`text-gray-700 dark:text-gray-300 ${footerLinkClass}`}
+          >
+            CV
+          </a>
         </nav>
 
         {/* Copyright & Credits */}

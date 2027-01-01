@@ -11,7 +11,7 @@ draft: false
 
 **If the very first migration failed and you undid it,** there is no earlier version to go back to. Force `-1`, which means "no migration applied": `go run fix_migration.go -version=-1` with the script below.
 
-### "Dirty database version 1. Fix and force version."
+## "Dirty database version 1. Fix and force version."
 
 If you're here, you've almost certainly hit this exact error from `golang-migrate`:
 
@@ -21,7 +21,7 @@ Dirty database version 1. Fix and force version.
 
 It happens when a migration starts running, fails partway through, and `golang-migrate` marks the schema as "dirty" in its `schema_migrations` tracking table — a safety mechanism that blocks any further migrations from running until you explicitly resolve the inconsistency. This guide covers what that actually means, how to pick the right version to force, and a Go script to clear it (plus the CLI command if you don't need a custom script at all).
 
-### Why Does a Database Become Dirty?
+## Why Does a Database Become Dirty?
 
 `golang-migrate` tracks two things in its `schema_migrations` table: the current migration `version`, and a `dirty` boolean. A dirty database usually comes from:
 
@@ -31,7 +31,7 @@ It happens when a migration starts running, fails partway through, and `golang-m
 
 Once `dirty = true`, `golang-migrate` refuses to run `Up()`, `Down()`, or `Steps()` again — on purpose. Continuing to apply migrations on top of an unknown schema state is how you get silent corruption; the dirty flag forces a human to look at what actually happened before anything else runs.
 
-### What `Force()` Actually Does (and Doesn't Do)
+## What `Force()` Actually Does (and Doesn't Do)
 
 This is the part that trips people up: **`Force()` does not touch your schema.** It only writes a version number to `schema_migrations` and clears the `dirty` flag. It doesn't roll back a half-applied migration, doesn't re-run anything, and doesn't verify the schema matches that version — it just tells `golang-migrate` "trust me, the schema is now at version N, and it's not dirty."
 
@@ -42,7 +42,7 @@ That means the actual fix happens in two steps, in this order:
 
 Do it in the other order and you'll clear the dirty flag on a schema that's still broken — the tool will happily let you run further migrations on top of it.
 
-### Finding the Right Version to Force
+## Finding the Right Version to Force
 
 Check the current state directly:
 
@@ -56,7 +56,7 @@ Then decide which version to force to, based on what actually happened:
 - **The failed migration partially applied and you manually finished or reverted it** — force to whichever version matches the schema's _actual_ current state: the failed migration's version if you completed it, or the previous version if you reverted it.
 - **You're not sure what state the schema is in** — stop and inspect the schema against your migration files before forcing anything. Forcing a wrong version doesn't fix a mismatch, it just hides it until the next migration fails in a more confusing way.
 
-### The CLI Shortcut
+## The CLI Shortcut
 
 If you have the `migrate` CLI installed, this is usually faster than writing a script:
 
@@ -66,9 +66,9 @@ migrate -path ./migrations -database "mysql://user:password@tcp(127.0.0.1:3306)/
 
 Reach for the Go script below instead when you don't have direct database credentials on hand (only your application's runtime environment does), or when you want this baked into an internal ops tool rather than a one-off CLI invocation.
 
-### Step-by-Step Guide to Fix a Dirty Database with Go
+## Step-by-Step Guide to Fix a Dirty Database with Go
 
-#### 1. Install the `golang-migrate` Package
+### 1. Install the `golang-migrate` Package
 
 ```bash
 go get -u github.com/golang-migrate/migrate/v4
@@ -80,7 +80,7 @@ Make sure to also install the necessary drivers for your database. For example, 
 go get -u github.com/golang-migrate/migrate/v4/database/mysql
 ```
 
-#### 2. Create a Go Script to Force the Migration Version
+### 2. Create a Go Script to Force the Migration Version
 
 ```go
 package main
@@ -136,14 +136,14 @@ func main() {
 }
 ```
 
-#### 3. How It Works
+### 3. How It Works
 
 - **Flags**: The `-version` flag lets you specify the version number you want to force.
 - **Configuration**: The connection string is read from the `DATABASE_DSN` environment variable, so no credentials are ever hardcoded in the script.
 - **Error Handling**: The script checks that the `-version` flag is present and that the provided version is a valid integer.
 - **Migration Logic**: `m.Force(forcedVersion)` writes that version to `schema_migrations` and clears the dirty flag — nothing else. See the section above before running this.
 
-#### 4. Running the Script
+### 4. Running the Script
 
 ```bash
 export DATABASE_DSN="user:password@tcp(127.0.0.1:3306)/mydb"
@@ -152,14 +152,14 @@ go run fix_migration.go -version=1
 
 If you don't pass the `-version` flag, the script exits with an error rather than guessing.
 
-### Best Practices
+## Best Practices
 
 - **Back up your database first.** Always, but especially before touching migration state in a production environment.
 - **Diagnose before you force.** Read the failed migration's SQL and compare it against the actual current schema — don't force a version based on a guess.
 - **Prefer transactional migrations where your database supports them.** MySQL's DDL statements mostly aren't transactional (unlike PostgreSQL), which is exactly why dirty states happen more often there — a multi-statement migration can fail halfway with no automatic rollback.
 - **Treat a dirty database as a signal to fix your migration, not just the flag.** If a migration keeps leaving things dirty, the migration itself likely needs to be split into smaller, safer steps.
 
-### Preventing Dirty States in the First Place
+## Preventing Dirty States in the First Place
 
 Forcing a version fixes the immediate block, but a migration pipeline that hits this often is worth hardening:
 
@@ -168,6 +168,6 @@ Forcing a version fixes the immediate block, but a migration pipeline that hits 
 - **Run migrations as part of your deploy pipeline, not manually on a live box.** A migration run from CI/CD is far less likely to be interrupted by someone's laptop losing network mid-`ALTER TABLE` than one run by hand over SSH.
 - **On MySQL specifically, be aware most DDL isn't transactional.** PostgreSQL can wrap a migration in a transaction and roll it back cleanly on failure; MySQL generally can't for schema changes. If you're on MySQL, treat every migration as something that could leave you dirty, and plan accordingly.
 
-### Conclusion
+## Conclusion
 
 `golang-migrate`'s dirty-state guard exists to stop you from making a bad situation worse — the fix isn't to bypass it, it's to actually resolve what the failed migration left behind, then tell the tool the schema is clean again. Diagnose the real state first, force the version second, and you're back to normal migrations without any guesswork about what's actually in your schema.

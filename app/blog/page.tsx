@@ -37,7 +37,7 @@ export default function BlogPage() {
         initialDisplayPosts={initialDisplayPosts}
         pagination={pagination}
         title="All Articles"
-        breadcrumbItems={[{ label: 'Home', href: '/' }, { label: 'Blog' }]}
+        breadcrumbItems={[{ label: 'Home', href: '/' }, { label: 'Articles' }]}
       />
     </Suspense>
   )

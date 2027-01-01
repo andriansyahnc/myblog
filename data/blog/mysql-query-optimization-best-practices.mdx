@@ -9,7 +9,7 @@ draft: false
 
 When working with MySQL, one of the most critical aspects of ensuring a performant application is optimizing your database queries. Poorly optimized queries can slow down your system, increase load times, and create bottlenecks in your application. This article covers the practices that actually move the needle — and one common "optimization" that quietly changes what your query returns.
 
-### Create Indexes on `WHERE` and `JOIN` Columns
+## Create Indexes on `WHERE` and `JOIN` Columns
 
 Indexes are essential for speeding up queries, especially when you're filtering with `WHERE` or joining tables using `JOIN`. Without an index, MySQL has to scan every row to find the relevant data, which is both time-consuming and resource-heavy.
 
@@ -39,7 +39,7 @@ EXPLAIN SELECT * FROM orders WHERE user_id = 42;
 
 `type: ref` means MySQL used the index to jump straight to matching rows — `rows` drops from a million to a dozen. That's the difference indexing actually buys you, and it's why `EXPLAIN` (more below) should be your first move whenever a query feels slow, not a guess.
 
-#### Composite Indexes and the Leftmost-Prefix Rule
+### Composite Indexes and the Leftmost-Prefix Rule
 
 If your queries often filter on multiple columns together, consider a composite index:
 
@@ -55,14 +55,14 @@ The column _order_ matters, and it's the part most people get wrong. MySQL can o
 
 But it does **not** help a query that filters on `order_date` alone, without `user_id` — MySQL can't use a non-leftmost column of a composite index in isolation. If you have queries that filter by `order_date` on its own, you need a separate index for that access pattern, or to reconsider the column order based on which query matters more.
 
-#### Best Practices for Indexes
+### Best Practices for Indexes
 
 - Add indexes to columns used in `WHERE`, `JOIN`, or `ORDER BY`.
 - Order composite index columns by how your queries actually filter — most selective and most commonly-used-alone column first.
 - Limit the number of indexes per table — every index speeds up reads but slows down writes (it has to be maintained on every `INSERT`/`UPDATE`/`DELETE`).
 - Regularly review `information_schema` or a tool like `pt-duplicate-key-checker` for unused or redundant indexes.
 
-### Optimize Common Table Expressions (CTEs)
+## Optimize Common Table Expressions (CTEs)
 
 When using Common Table Expressions (CTEs), start with the least detailed (i.e., aggregated) data set rather than pulling in a large, detailed table and filtering afterward.
 
@@ -77,11 +77,11 @@ SELECT * FROM summary WHERE total_orders > 10;
 
 One nuance worth knowing: MySQL 8.0's optimizer will often _inline_ a non-recursive CTE that's referenced only once, treating it much like a derived table rather than materializing it separately — but a CTE referenced multiple times in the same query is typically materialized once and reused. If a CTE-heavy query is underperforming, check `EXPLAIN` for a `Materialize` step before assuming the CTE itself is the problem.
 
-### Rewriting Subqueries — Carefully
+## Rewriting Subqueries — Carefully
 
 This is the section where most "optimization" advice, including an earlier version of this article, gets it wrong.
 
-#### The Rewrite That Looks Right But Isn't
+### The Rewrite That Looks Right But Isn't
 
 Here's a subquery that finds every user with at least one order over 100:
 
@@ -101,7 +101,7 @@ WHERE o.total > 100;
 
 **This JOIN is not equivalent to the subquery above.** If a user has three orders over 100, the subquery returns that user once — the JOIN returns them three times, once per matching order. Run this on real data and you'll get duplicate rows silently mixed into your result set, which is a much worse bug than a slow query.
 
-#### Two Correct Fixes
+### Two Correct Fixes
 
 If you want the JOIN's row-per-order shape, that's a different query and that's fine — just be intentional about it. If you want the subquery's "each user once" semantics with JOIN-like performance, use `EXISTS`:
 
@@ -125,13 +125,13 @@ WHERE o.total > 100;
 
 This works, but MySQL still has to produce the duplicate rows first and then deduplicate them — generally more work than `EXISTS` doing the equivalent check directly.
 
-#### "Avoid Subqueries" Is Outdated Advice
+### "Avoid Subqueries" Is Outdated Advice
 
 The blanket "subqueries are slow" claim is a holdover from older MySQL versions. Since MySQL 5.6, the optimizer can transform many `IN`/`EXISTS` subqueries into semi-joins — internally similar to a JOIN — when it's safe to do so, including strategies like materialization, `FirstMatch`, and `LooseScan` depending on the query shape. In practice, a properly indexed subquery on MySQL 5.6+ (and especially 8.0) often performs comparably to a JOIN.
 
 The actionable advice isn't "avoid subqueries" — it's **check `EXPLAIN`, specifically for whether the subquery shows as a separate `SUBQUERY`/`DEPENDENT SUBQUERY` (re-executed per outer row — genuinely slow) versus being folded into the main plan as a semi-join.** Don't rewrite based on a rule of thumb; rewrite based on what `EXPLAIN` actually shows you.
 
-### Use the Query Execution Plan (`EXPLAIN`) for Optimization
+## Use the Query Execution Plan (`EXPLAIN`) for Optimization
 
 `EXPLAIN` is the single most useful tool for understanding how MySQL will actually execute your query — always check it before guessing at an optimization.
 
@@ -145,6 +145,6 @@ Beyond `type` and `possible_keys` (covered above), a few more fields are worth r
 - **`filtered`** — the estimated percentage of the examined rows that actually match your `WHERE` conditions after the index lookup. Low `filtered` alongside a high `rows` means MySQL is reading a lot and keeping little of it.
 - **`Extra`** — watch for `Using temporary` (MySQL built a temp table, often from `GROUP BY`/`DISTINCT` on unindexed columns) or `Using filesort` (a sort that couldn't be satisfied by an index) — both are common, fixable performance drains.
 
-### Conclusion
+## Conclusion
 
 Improving your MySQL query performance comes down to a few habits: index the columns you actually filter and sort on (in the right order for composite indexes), understand how CTEs get materialized, and treat "subqueries vs. JOINs" as a semantic decision first and a performance decision second — verified with `EXPLAIN`, not folklore. Getting the rewrite wrong doesn't just cost you performance; as the example above shows, it can silently change your results.

@@ -11,7 +11,7 @@ Unit testing is an essential part of ensuring your code works as expected, but u
 
 In this post, we’ll walk through how to set up mongodb-memory-server for MongoDB unit tests, create a schema, and configure your project to run smoothly with in-memory databases. Let’s dive in!
 
-### Why mongodb-memory-server?
+## Why mongodb-memory-server?
 
 Unit testing your MongoDB models with a real database can cause unpredictable results. The mongodb-memory-server package eliminates that by providing an in-memory version of MongoDB for testing purposes, so no actual database is needed.
 
@@ -21,7 +21,7 @@ Advantages of using mongodb-memory-server:
 - No external dependencies: Tests run without needing a running MongoDB server.
 - Fast test execution: Since everything runs in-memory, tests complete faster.
 
-### Setting Up MongoDB for Production
+## Setting Up MongoDB for Production
 
 Let’s first configure how MongoDB works in production. In your src/provider/mongodb.js, you’ll find the following:
 
@@ -52,7 +52,7 @@ module.exports = mongoose
 
 This code handles connecting to a live MongoDB instance using environment variables for authentication.
 
-### Using mongodb-memory-server for Testing
+## Using mongodb-memory-server for Testing
 
 Now, let’s see how to implement mongodb-memory-server for testing purposes. Create a new file, tests/handler/db.js, and set up your in-memory MongoDB like this:
 
@@ -110,7 +110,7 @@ Key Parts of the Setup:
 - closeDatabase(): Closes the in-memory database and stops the MongoDB memory server.
 - clearDatabase(): Ensures all documents are cleared between tests.
 
-### Create Your Schema
+## Create Your Schema
 
 Let’s create a simple schema for testing. Here's a basic User schema:
 
@@ -127,7 +127,7 @@ const User = mongoose.model('User', userSchema)
 module.exports = User
 ```
 
-### Writing Unit Tests
+## Writing Unit Tests
 
 Now we’ll write some unit tests for the User model using the in-memory MongoDB setup. Here's how you can structure your test file:
 
@@ -169,7 +169,7 @@ test('should fail when saving a duplicate email', async () => {
 
 This structure ensures that your tests are independent of each other and use a fresh in-memory database instance.
 
-### Pin the MongoDB Binary Version
+## Pin the MongoDB Binary Version
 
 By default, `mongodb-memory-server` downloads a MongoDB binary the first time it runs and caches it locally. Left unpinned, that can mean your tests run against a different MongoDB version than production — and in CI, the first download on a cold cache adds real time and a new failure mode (the download itself can flake). Pin it explicitly to match your production MongoDB version:
 
@@ -183,7 +183,7 @@ mongod = await MongoMemoryServer.create({
 
 Check your production MongoDB version and use that here — the point isn't the specific number, it's that the test database and the production database should be running the same major version so you're not debugging a behavior difference that only exists in tests.
 
-### Using a Replica Set for Transactions
+## Using a Replica Set for Transactions
 
 If your application code uses MongoDB transactions (`session.startTransaction()`), a plain `MongoMemoryServer` won't work — **transactions require a replica set**, and a standalone in-memory instance doesn't provide one. This is one of the most common "why does this only fail in tests" surprises with this library. Swap in `MongoMemoryReplSet` instead:
 
@@ -206,7 +206,7 @@ const closeDatabase = async () => {
 
 A single-member replica set (`count: 1`) is enough to unlock transaction support in tests — you don't need to simulate a full multi-node cluster to test transactional code paths.
 
-### Sharing One Instance Across Your Whole Test Suite
+## Sharing One Instance Across Your Whole Test Suite
 
 The setup above starts and stops a fresh in-memory MongoDB per test _file_, which is simple but adds startup overhead if you have many files. For larger suites, start one instance for the entire run using your test runner's global setup/teardown hooks. With Jest:
 
@@ -238,7 +238,7 @@ module.exports = {
 
 Each test file then connects to `process.env.MONGO_URI` and is responsible for its own `clearDatabase()` between tests (as shown earlier), rather than each file paying the cost of spinning up a new MongoDB binary. This same pattern works with Vitest too — the `connect`/`closeDatabase`/`clearDatabase` functions shown throughout this post don't depend on anything Jest-specific, since they're just Mongoose calls wrapped in plain async functions.
 
-### Debugging with mongodb-memory-server
+## Debugging with mongodb-memory-server
 
 If you need to debug issues during testing, you can add debugging options for mongodb-memory-server. Simply update your package.json to include:
 
@@ -254,6 +254,6 @@ If you need to debug issues during testing, you can add debugging options for mo
 
 This will disable the debug logs. To enable them, you can set "debug": "1", which will provide more insight into what's happening during the tests.
 
-### Conclusion
+## Conclusion
 
 Using mongodb-memory-server is an excellent way to test your MongoDB-related code without relying on an actual database instance. It keeps your tests isolated, fast, and reliable. By following the setup provided in this article, you’ll have an efficient MongoDB testing environment, improving your development workflow.

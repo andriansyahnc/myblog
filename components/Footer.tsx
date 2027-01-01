@@ -86,7 +86,7 @@ export default function Footer() {
             •
           </span>
           <a
-            href="/static/cv.pdf"
+            href="/static/cv.pdf?v=2"
             className={`text-gray-700 dark:text-gray-300 ${footerLinkClass}`}
           >
             CV

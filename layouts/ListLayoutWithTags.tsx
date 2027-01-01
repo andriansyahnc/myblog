@@ -312,7 +312,7 @@ export default function ListLayoutWithTags({
               </span>
             </div>
             <svg
-              className={`h-5 w-5 text-gray-400 transition-transform ${filtersOpen ? 'rotate-180' : ''}`}
+              className={`h-5 w-5 text-gray-600 transition-transform dark:text-gray-400 ${filtersOpen ? 'rotate-180' : ''}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -368,7 +368,7 @@ export default function ListLayoutWithTags({
                       onClick={() => toggleTag(slug(t))}
                       className={`rounded-full px-3 py-1 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-1 dark:focus:ring-offset-gray-800 ${
                         selectedTags.includes(slug(t))
-                          ? 'border border-cyan-400 text-cyan-400'
+                          ? 'border border-cyan-400 text-cyan-600 dark:text-cyan-400'
                           : 'border border-gray-300 bg-white text-gray-700 hover:border-cyan-500 hover:text-cyan-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:border-cyan-400 dark:hover:text-cyan-400'
                       }`}
                     >
@@ -385,7 +385,7 @@ export default function ListLayoutWithTags({
         {filteredPosts.length === 0 ? (
           <div className="py-12 text-center">
             <svg
-              className="mx-auto mb-4 h-16 w-16 text-gray-400"
+              className="mx-auto mb-4 h-16 w-16 text-gray-600 dark:text-gray-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -403,13 +403,13 @@ export default function ListLayoutWithTags({
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-gray-700 border-y border-gray-700">
+          <ul className="divide-y divide-gray-200 border-y border-gray-200 dark:divide-gray-700 dark:border-gray-700">
             {filteredPosts.map((post) => {
               const { path, date, title, summary, tags, readingTime } = post
               return (
                 <li key={path}>
                   <article className="grid gap-2 py-6 md:grid-cols-[11rem_1fr] md:gap-6">
-                    <div className="font-mono text-sm text-gray-400">
+                    <div className="font-mono text-sm text-gray-600 dark:text-gray-400">
                       <time dateTime={date}>{date.slice(0, 10)}</time>
                       {readingTime && <span className="block">{readingTime.text}</span>}
                     </div>
@@ -417,12 +417,14 @@ export default function ListLayoutWithTags({
                       <h2 className="text-xl font-bold leading-snug">
                         <Link
                           href={`/${path}`}
-                          className="focus-ring rounded text-gray-100 hover:text-cyan-400"
+                          className="focus-ring rounded text-gray-900 hover:text-cyan-600 dark:text-gray-100 dark:hover:text-cyan-400"
                         >
                           {title}
                         </Link>
                       </h2>
-                      <p className="max-w-[70ch] text-sm text-gray-400">{summary}</p>
+                      <p className="max-w-[70ch] text-sm text-gray-600 dark:text-gray-400">
+                        {summary}
+                      </p>
                       <div className="flex flex-wrap gap-2">
                         {tags?.map((tag) => (
                           <Tag key={tag} text={tag} />

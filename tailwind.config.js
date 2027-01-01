@@ -1,6 +1,18 @@
 // @ts-check
 const { fontFamily } = require('tailwindcss/defaultTheme')
-const colors = require('tailwindcss/colors')
+const green = {
+  50: '#ecfdf1',
+  100: '#d5f9e0',
+  200: '#adf0c2',
+  300: '#6fe597',
+  400: '#35d46a',
+  500: '#1fa84f',
+  600: '#11743a',
+  700: '#0e5c2f',
+  800: '#0c4926',
+  900: '#0a3b20',
+  950: '#04210f',
+}
 
 /** @type {import("tailwindcss/types").Config } */
 module.exports = {
@@ -22,30 +34,33 @@ module.exports = {
         14: '3.5rem',
       },
       fontFamily: {
-        sans: ['var(--font-space-grotesk)', ...fontFamily.sans],
-        mono: ['var(--font-plex-mono)', ...fontFamily.mono],
+        sans: ['var(--font-archivo)', ...fontFamily.sans],
+        serif: ['var(--font-source-serif)', ...fontFamily.serif],
       },
       colors: {
-        primary: colors.cyan,
-        secondary: colors.blue,
-        // Dark-only palette: 950 page, 900/800 the one surface, 700 divider, 600 control border
+        primary: green,
+        secondary: green,
+        // The "all clear" green. Components still say cyan/blue, so one scale recolours them.
+        cyan: green,
+        blue: green,
+        // Green-tinted neutrals: 950 is the ink and the dark page
         gray: {
-          50: '#f5f4f1',
-          100: '#e8e6e1',
-          200: '#d6d5d1',
-          300: '#c3c6cc',
-          400: '#a3a9b3',
-          500: '#8f97a3',
-          600: '#697382',
-          700: '#2a303a',
-          800: '#171b22',
-          900: '#171b22',
-          950: '#0e1116',
+          50: '#f4f9f5',
+          100: '#e3ebe5',
+          200: '#ccd8cf',
+          300: '#b8c6bc',
+          400: '#98a89d',
+          500: '#6b7b70',
+          600: '#4d5c52',
+          700: '#28362d',
+          800: '#18211b',
+          900: '#121a15',
+          950: '#0b1a10',
         },
         dark: {
-          bg: '#0e1116',
-          card: '#171b22',
-          border: '#2a303a',
+          bg: '#0e1411',
+          card: '#18211b',
+          border: '#28362d',
         },
       },
       backgroundImage: {
@@ -71,11 +86,11 @@ module.exports = {
         DEFAULT: {
           css: {
             a: {
-              color: theme('colors.primary.500'),
+              color: theme('colors.primary.600'),
               '&:hover': {
-                color: `${theme('colors.primary.600')}`,
+                color: `${theme('colors.primary.700')}`,
               },
-              code: { color: theme('colors.primary.400') },
+              code: { color: theme('colors.primary.600') },
             },
             'h1,h2': {
               fontWeight: '700',
@@ -85,7 +100,7 @@ module.exports = {
               fontWeight: '600',
             },
             code: {
-              color: theme('colors.gray.200'),
+              color: theme('colors.gray.800'),
             },
           },
         },
@@ -100,6 +115,7 @@ module.exports = {
               color: theme('colors.gray.50'),
               fontWeight: '700',
             },
+            code: { color: theme('colors.gray.200') },
             p: {
               color: theme('colors.gray.300'),
             },

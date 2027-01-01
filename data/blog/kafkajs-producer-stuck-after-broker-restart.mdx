@@ -4,6 +4,8 @@ date: '2027-01-01'
 summary: 'In kafkajs 2.2.4 a failed connect can close the socket of the next connect waiting in line. With SASL and a slow enough handshake, the producer stays stuck after the broker is healthy again. Reproduction against a real broker.'
 tags: ['kafka', 'nodejs', 'debugging']
 draft: false
+claim: 'failed=0'
+truth: 'ok=0 as well. The broker was back, and the old producer sent nothing for a minute.'
 ---
 
 A broker goes unreachable for ten seconds and comes back. A new producer connects to it and sends without trouble. The producer that was already running gets nothing through for the next minute:

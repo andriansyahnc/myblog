@@ -127,7 +127,7 @@ export default function ProjectsClient({ projects }: ProjectsClientProps) {
       <div className="space-y-6 pb-8">
         {/* Search Input */}
         <div className="relative">
-          <IoSearch className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+          <IoSearch className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-600 dark:text-gray-400" />
           <input
             type="text"
             placeholder="Search projects, roles, or technologies..."
@@ -138,7 +138,7 @@ export default function ProjectsClient({ projects }: ProjectsClientProps) {
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300"
               aria-label="Clear search"
             >
               <IoClose className="h-5 w-5" />
@@ -181,8 +181,8 @@ export default function ProjectsClient({ projects }: ProjectsClientProps) {
           )}
         </div>
 
-        <details className="rounded-lg border border-gray-700 bg-gray-800 px-4 py-3">
-          <summary className="cursor-pointer text-sm font-medium text-gray-300">
+        <details className="rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 dark:border-gray-700 dark:bg-gray-800">
+          <summary className="cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300">
             Filters
             {selectedTechs.length + selectedCategories.length > 0 &&
               ` (${selectedTechs.length + selectedCategories.length})`}
@@ -201,7 +201,7 @@ export default function ProjectsClient({ projects }: ProjectsClientProps) {
                       onClick={() => toggleCategory(category)}
                       className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
                         selectedCategories.includes(category)
-                          ? 'border border-cyan-400 text-cyan-400'
+                          ? 'border border-cyan-400 text-cyan-600 dark:text-cyan-400'
                           : 'border border-gray-300 bg-white text-gray-700 hover:border-cyan-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-cyan-400'
                       }`}
                     >
@@ -224,7 +224,7 @@ export default function ProjectsClient({ projects }: ProjectsClientProps) {
                     onClick={() => toggleTech(tech)}
                     className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
                       selectedTechs.includes(tech)
-                        ? 'border border-cyan-400 text-cyan-400'
+                        ? 'border border-cyan-400 text-cyan-600 dark:text-cyan-400'
                         : 'border border-gray-300 bg-white text-gray-600 hover:border-cyan-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:border-cyan-400'
                     }`}
                   >

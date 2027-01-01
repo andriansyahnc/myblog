@@ -1,6 +1,6 @@
 import 'css/tailwind.css'
 
-import { IBM_Plex_Mono, Space_Grotesk } from 'next/font/google'
+import { Archivo, Source_Serif_4 } from 'next/font/google'
 import { Analytics, AnalyticsConfig } from 'pliny/analytics'
 import SearchGate from '@/components/SearchGate'
 import Header from '@/components/Header'
@@ -13,19 +13,18 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import { WebSiteSchema } from '@/components/seo/JsonLd'
 import Script from 'next/script'
 
-const space_grotesk = Space_Grotesk({
+const archivo = Archivo({
   subsets: ['latin'],
+  axes: ['wdth'],
   display: 'swap',
-  variable: '--font-space-grotesk',
-  preload: true,
+  variable: '--font-archivo',
   fallback: ['system-ui', 'arial'],
 })
 
-const plex_mono = IBM_Plex_Mono({
+const source_serif = Source_Serif_4({
   subsets: ['latin'],
-  weight: ['400', '600'],
   display: 'swap',
-  variable: '--font-plex-mono',
+  variable: '--font-source-serif',
 })
 
 export const metadata: Metadata = {
@@ -79,7 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang={siteMetadata.language}
-      className={`${space_grotesk.variable} ${plex_mono.variable} scroll-smooth`}
+      className={`${archivo.variable} ${source_serif.variable} scroll-smooth [scrollbar-gutter:stable]`}
       suppressHydrationWarning
     >
       <link rel="apple-touch-icon" sizes="76x76" href="/static/favicons/apple-touch-icon.png" />
@@ -88,10 +87,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <link rel="manifest" href="/static/favicons/site.webmanifest" />
       <link rel="mask-icon" href="/static/favicons/safari-pinned-tab.svg" color="#5bbad5" />
       <meta name="msapplication-TileColor" content="#000000" />
-      <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eaf4ff" />
-      <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1116" />
+      <meta name="theme-color" media="(prefers-color-scheme: light)" content="#35d46a" />
+      <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1411" />
       <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
-      <body className="bg-sky-100 pl-[calc(100vw-100%)] text-slate-800 antialiased dark:bg-dark-bg dark:text-gray-100">
+      <body className="overflow-x-clip bg-[#fbfdfb] text-gray-950 antialiased dark:bg-dark-bg dark:text-gray-100">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-cyan-600 focus:px-4 focus:py-2 focus:text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2"
@@ -110,17 +109,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SpeedInsights />
         <ThemeProviders>
           <Analytics analyticsConfig={analyticsConfig} />
-          <SectionContainer>
-            <div className="flex h-screen flex-col justify-between font-sans">
-              <SearchGate>
-                <Header />
-                <main id="main-content" className="mb-auto">
-                  {children}
-                </main>
-              </SearchGate>
+          <div className="flex min-h-screen flex-col justify-between font-sans">
+            <SearchGate>
+              <Header />
+              <main id="main-content" className="mb-auto">
+                <SectionContainer>{children}</SectionContainer>
+              </main>
+            </SearchGate>
+            <SectionContainer>
               <Footer />
-            </div>
-          </SectionContainer>
+            </SectionContainer>
+          </div>
         </ThemeProviders>
       </body>
     </html>

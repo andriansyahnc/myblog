@@ -274,24 +274,13 @@ export default function ListLayoutWithTags({
             {title}
           </h1>
           <p className="text-lg leading-7 text-gray-500 dark:text-gray-400">
-            Technical writings, tutorials, and thoughts on software development
+            Bugs I hit and how I fixed them, plus notes on tools and remote work.
           </p>
-          <div className="flex flex-wrap gap-4 pt-2">
-            <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800/50">
-              <div className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">
-                {hasActiveFilters ? filteredPosts.length : posts.length}
-              </div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">
-                {selectedTags.length > 0 || searchValue ? 'Filtered' : 'Total'}
-              </div>
-            </div>
-            <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800/50">
-              <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                {tagKeys.length}
-              </div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">Topics</div>
-            </div>
-          </div>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            {hasActiveFilters
+              ? `${filteredPosts.length} matching articles`
+              : `${posts.length} articles`}
+          </p>
         </div>
 
         {/* Collapsible Filters */}

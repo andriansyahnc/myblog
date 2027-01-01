@@ -12,7 +12,7 @@ export default function ExperiencePage() {
           Work Experience
         </h1>
         <p className="text-lg leading-7 text-gray-500 dark:text-gray-400">
-          A timeline of the companies and projects I've had the privilege of working on.
+          Where I've worked since 2011, newest first.
         </p>
       </div>
       <div className="py-12">

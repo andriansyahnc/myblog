@@ -75,7 +75,7 @@ const Card = ({ title, description, imgSrc, href, role, period, techStack, impac
             {description}
           </p>
           {impact && (
-            <p className="text-sm font-semibold text-cyan-600 dark:text-cyan-400">💡 {impact}</p>
+            <p className="text-sm font-semibold text-cyan-600 dark:text-cyan-400">{impact}</p>
           )}
           {techStack && techStack.length > 0 && (
             <div className="flex flex-wrap gap-2">

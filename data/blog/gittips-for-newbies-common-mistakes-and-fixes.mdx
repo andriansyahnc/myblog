@@ -9,7 +9,7 @@ summary: 'Mastering Git can feel like unlocking a series of cryptic secrets. Thi
 
 Getting started with Git can be a bit overwhelming, but don’t worry—everyone makes mistakes. Here are some common Git pitfalls and how to fix them quickly.
 
-### 1. Forgot to Add a File in Your Latest Commit
+## 1. Forgot to Add a File in Your Latest Commit
 
 What happened? You committed your changes but realized you missed a file.
 
@@ -24,7 +24,7 @@ This updates the most recent commit to include the newly added file, while keepi
 
 **Warning:** amending rewrites the commit. If you have already pushed it, you need `git push --force-with-lease`, so avoid this on a branch other people are working from. The same applies to the next fix.
 
-### 2. Remove an Unwanted File from Your Latest Commit
+## 2. Remove an Unwanted File from Your Latest Commit
 
 What happened? You accidentally included a file that shouldn’t have been part of the commit.
 
@@ -37,7 +37,7 @@ git commit --amend --no-edit
 
 This effectively undoes the inclusion of the file in the commit without changing the commit message.
 
-### 3. Discard Local Changes
+## 3. Discard Local Changes
 
 What happened? You made changes but decide you don’t want to keep them.
 
@@ -55,7 +55,7 @@ git reset --hard
 
 Be careful with --hard as it will permanently remove all uncommitted changes.
 
-### 4. Pulling Failed Due to In-Progress Work
+## 4. Pulling Failed Due to In-Progress Work
 
 What happened? You tried to pull updates from the remote repository, but Git blocked you because you have uncommitted changes.
 

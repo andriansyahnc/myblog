@@ -14,7 +14,7 @@ In this post, we’ll focus on array destructuring and look at a specific exampl
 ;[dataId, ...dataNumber] = data.split('-')
 ```
 
-### Breaking Down the Code
+## Breaking Down the Code
 
 The split Method
 
@@ -38,7 +38,7 @@ would return
 ;['123', '456', '789']
 ```
 
-#### Destructuring Assignment
+### Destructuring Assignment
 
 Next, we use destructuring assignment to break this array into variables.
 
@@ -49,7 +49,7 @@ Next, we use destructuring assignment to break this array into variables.
 - dataId will be assigned the first value of the array: "123".
 - ...dataNumber (rest syntax) will gather the remaining items of the array into a new array: ["456", "789"].
 
-### Understanding Rest Syntax
+## Understanding Rest Syntax
 
 The `...` in destructuring is known as the rest syntax. It allows us to collect the rest of the elements into an array. It’s particularly useful when you don't know the exact length of the array or only need a portion of it.
 
@@ -64,7 +64,7 @@ console.log(secondary) // Output: "green"
 console.log(others) // Output: ["blue", "yellow"]
 ```
 
-### Destructuring with Default Values
+## Destructuring with Default Values
 
 Sometimes the array may not have enough values, and to handle that, you can provide default values.
 
@@ -76,7 +76,7 @@ console.log(firstName) // Output: "Alice"
 console.log(lastName) // Output: "Doe"
 ```
 
-### Destructuring Objects
+## Destructuring Objects
 
 Array destructuring isn't the only type of destructuring. You can also destructure objects, which is particularly useful when working with APIs or larger data structures.
 
@@ -99,7 +99,7 @@ console.log(name) // Output: "John"
 console.log(city) // Output: "New York"
 ```
 
-### Nested Destructuring
+## Nested Destructuring
 
 You can destructure arrays and objects within arrays and objects:
 
@@ -115,13 +115,13 @@ console.log(firstName) // Output: "John"
 console.log(secondName) // Output: "Jane"
 ```
 
-### Which ECMAScript Version Introduced Destructuring?
+## Which ECMAScript Version Introduced Destructuring?
 
 Destructuring assignment was introduced in ECMAScript 2015 (ES6), along with many other features that modernized JavaScript, such as arrow functions, let and const, template literals, and classes. It’s widely supported in modern browsers and JavaScript environments.
 
-### Additional Examples
+## Additional Examples
 
-#### Swapping Variables
+### Swapping Variables
 
 One of the cool tricks with destructuring is the ability to swap values between two variables without needing a temporary variable.
 
@@ -135,7 +135,7 @@ console.log(a) // Output: 2
 console.log(b) // Output: 1
 ```
 
-#### Function Parameters
+### Function Parameters
 
 You can also use destructuring in function parameters to make your code more expressive.
 
@@ -149,7 +149,7 @@ displayUser(user)
 // Output: "Name: Alice, Age: 25"
 ```
 
-### Conclusion
+## Conclusion
 
 Destructuring assignment is a powerful feature that simplifies extracting values from arrays and objects. It can greatly improve the readability of your code, reduce the need for verbose assignments, and is now a staple of modern JavaScript, thanks to its introduction in ECMAScript 2015 (ES6).
 

@@ -8,11 +8,11 @@ draft: false
 
 MySQL (My Structured Query Language) is a widely used relational database management system. Among its many clauses, the WHERE and HAVING clauses are essential for filtering data effectively. While they may appear similar, they serve different roles in MySQL queries. This article clarifies their differences, provides practical examples, and highlights best practices for their use.
 
-### 1. What is the WHERE Clause?
+## 1. What is the WHERE Clause?
 
 The WHERE clause filters records before any grouping or aggregation takes place in MySQL. It specifies conditions that individual rows must meet to be included in the result set.
 
-#### Example of WHERE Clause:
+### Example of WHERE Clause:
 
 ```sql
 SELECT *
@@ -20,7 +20,7 @@ FROM employees
 WHERE department = 'Sales';
 ```
 
-#### Usage:
+### Usage:
 
 - Filters rows before grouping.
 - Cannot use aggregate functions. It filters raw data.
@@ -28,11 +28,11 @@ WHERE department = 'Sales';
 
 In this example, the query retrieves all records from the employees table where the department is 'Sales'.
 
-### 2. What is the HAVING Clause?
+## 2. What is the HAVING Clause?
 
 The HAVING clause, on the other hand, filters groups after aggregation has been performed in MySQL. It is typically used with aggregate functions like SUM, AVG, and COUNT and is applied after the GROUP BY clause.
 
-#### Example of HAVING Clause:
+### Example of HAVING Clause:
 
 ```sql
 SELECT department, COUNT(*) AS employee_count
@@ -43,12 +43,12 @@ HAVING COUNT(*) > 10;
 
 Here, the query counts the number of employees in each department and only includes those departments with more than 10 employees in the results.
 
-#### Usage:
+### Usage:
 
 - Filters groups after aggregation.
 - Can use aggregate functions. It filters based on the results of aggregation.
 - Use when filtering based on the results of aggregate functions or groups.
 
-### Conclusion
+## Conclusion
 
 Understanding the differences between the WHERE and HAVING clauses is crucial for effective MySQL querying. The WHERE clause filters rows before aggregation, while the HAVING clause filters after aggregation. By mastering these clauses, you can write more efficient queries and gain deeper insights from your data.

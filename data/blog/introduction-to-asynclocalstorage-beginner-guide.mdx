@@ -7,19 +7,19 @@ lastmod: '2027-01-01'
 draft: false
 ---
 
-### Introduction
+## Introduction
 
 In large Node.js applications, managing request-specific context across asynchronous calls can be tricky. That’s where AsyncLocalStorage (introduced in Node.js 13) comes in. It provides a way to store and access data throughout the lifetime of an asynchronous operation — like request IDs, user sessions, or transaction contexts.
 
 In this guide, we’ll explore how AsyncLocalStorage works with real project-like examples.
 
-### Why Use AsyncLocalStorage?
+## Why Use AsyncLocalStorage?
 
 - Request Tracking: Attach a unique request ID and log it everywhere.
 - Context Sharing: Pass user/session data without threading it manually.
 - Clean Code: Avoid adding parameters everywhere just to propagate context.
 
-### Project Setup
+## Project Setup
 
 Let’s create a simple project:
 
@@ -38,7 +38,7 @@ async-local-storage-example/
 └── context.js
 ```
 
-#### Step 1: Setup AsyncLocalStorage Context
+### Step 1: Setup AsyncLocalStorage Context
 
 ```js
 // context.js
@@ -61,7 +61,7 @@ Here we:
 - Wrap requests in runWithContext.
 - Provide a helper getContext to fetch current context.
 
-#### Step 2: Add Request Context in Express
+### Step 2: Add Request Context in Express
 
 ```js
 // index.js
@@ -91,7 +91,7 @@ What happens:
 - We store it inside the context.
 - All logs now automatically include it.
 
-#### Step 3: Logging with Context
+### Step 3: Logging with Context
 
 ```js
 // logger.js
@@ -110,7 +110,7 @@ Now every log has the request ID:
 [9a7f1a2d-1234] Hello World!
 ```
 
-#### Step 4: Testing Nested Async Calls
+### Step 4: Testing Nested Async Calls
 
 ```js
 // index.js
@@ -137,7 +137,7 @@ Even inside async/await + setTimeout, the context still works!
 [e07cabc7-787a-48af-8bc3-3dc29ce113f4] Query executed
 ```
 
-#### Step 5: Direct AsyncLocalStorage Usage Example
+### Step 5: Direct AsyncLocalStorage Usage Example
 
 Sometimes, you may want to access the context directly inside a deeply nested async function. Here’s how you can do it:
 
@@ -165,13 +165,13 @@ Example response in your terminal logs:
 
 This demonstrates that even in deeply nested async calls, you can reliably fetch the context using `getContext()`.
 
-### Real-World Use Cases
+## Real-World Use Cases
 
 - Transaction tracing across microservices.
 - Multi-tenant apps where you need tenant context.
 - Monitoring & debugging request flow.
 
-### AsyncLocalStorage and OpenTelemetry
+## AsyncLocalStorage and OpenTelemetry
 
 If you've used OpenTelemetry's Node.js SDK, you've already been relying on AsyncLocalStorage without necessarily realizing it. The standard context manager for Node — `AsyncLocalStorageContextManager` from `@opentelemetry/context-async-hooks` — is built directly on top of the same primitive this guide walks through. That's how OpenTelemetry knows which span is "active" as your code moves through async operations: the same mechanism that propagates your `requestId`.
 
@@ -193,7 +193,7 @@ export function annotateActiveSpan() {
 
 Your context and OpenTelemetry's live in separate `AsyncLocalStorage` instances, but both follow the same chain of async calls, so calling this anywhere inside the request lifecycle reliably tags the current trace — no extra propagation logic needed.
 
-### Testing Code That Uses AsyncLocalStorage
+## Testing Code That Uses AsyncLocalStorage
 
 Since `getContext()` returns `undefined` outside of a `run()` call, any test that exercises code depending on it needs to set up that context itself — the same way a real request would:
 
@@ -214,7 +214,7 @@ test('logInfo includes the request ID from context', () => {
 
 If you forget this and call `logInfo()` directly in a test with no wrapping `runWithContext`, you'll get the `[no-context]` fallback rather than a test failure — worth adding an explicit assertion on the logged output if you want a missing context to actually fail the test rather than silently degrade.
 
-### Common Pitfalls
+## Common Pitfalls
 
 A few things that catch people out once they start relying on this in production:
 
@@ -222,13 +222,13 @@ A few things that catch people out once they start relying on this in production
 - **Everything must run inside the `run()` callback.** If you kick off a "fire and forget" operation _outside_ the callback passed to `asyncLocalStorage.run()` — for example, scheduling work from a module-level event listener set up at startup — that code never had context to inherit in the first place. `getContext()` will return `undefined`, not stale data, so this fails loudly rather than silently, but it's worth knowing why.
 - **It's not free, but it's cheap.** Modern Node's `AsyncLocalStorage` (backed by `async_hooks`) has measurably low overhead for typical request-handling workloads. It's not zero — avoid creating a new store per-item in a tight loop processing thousands of records — but for one store per HTTP request, the cost is negligible.
 
-### Conclusion
+## Conclusion
 
 AsyncLocalStorage is a powerful but underused feature in Node.js. It makes context handling elegant and less error-prone. If you’ve ever struggled passing IDs or user data across layers, this tool can save you.
 
 Next time you build middleware-heavy apps, try AsyncLocalStorage for clean and contextual logging.
 
-### Example Project Based on This Guide
+## Example Project Based on This Guide
 
 You can find a practical demo project that implements the concepts from this article at the following link:
 

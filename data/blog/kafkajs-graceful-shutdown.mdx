@@ -175,3 +175,5 @@ You should see the "shutting down" log, then the in-flight message finish, then 
 A correct graceful shutdown does three things: stops picking up new work and lets in-flight work finish (KafkaJS handles both in `disconnect()`, as long as batch mode has auto-resolve off), and has a hard timeout so a stuck handler can't hang your deploys forever. Add crash handling on top and you've covered the failure modes that actually show up in production — not just the happy path.
 
 This pattern isn't Kafka-specific. Apply the same shape — stop accepting new work, drain what's in flight with a timeout, exit deliberately — to any long-running consumer of a queue, database connection pool, or in-progress HTTP request.
+
+For a producer-side failure, see [a KafkaJS producer that stays stuck after the broker comes back](/blog/kafkajs-producer-stuck-after-broker-restart).

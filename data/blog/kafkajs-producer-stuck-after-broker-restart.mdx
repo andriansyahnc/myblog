@@ -253,3 +253,5 @@ The same ten second outage does not always trigger it. These are the other runs:
 - In your logs, look for `write after end` or `Timeout while acquiring lock` with `connect to broker` in the message, continuing after the brokers are healthy.
 - A producer created after the outage connected and sent in the runs above. Replacing a stuck producer is a possible workaround. The test sent one message through it, so try it under your own load first.
 - [PR #1814](https://github.com/tulios/kafkajs/pull/1814) proposes a fix: clean up the failed attempt while the lock is still held. It was open and unmerged on 1 January 2027, and it was not tested for this post.
+
+On the consumer side, see [shutting down KafkaJS consumers cleanly](/blog/kafkajs-graceful-shutdown).

@@ -151,3 +151,5 @@ grep -rnE '(--|#|/\*).*:[A-Za-z0-9_]' src
 ```
 
 Then check the data. Any `UPDATE` or `DELETE` that matched this pattern while you were on an affected version may have touched the wrong rows, or none.
+
+Also on MySQL: [query optimization with indexes and EXPLAIN](/blog/mysql-query-optimization-best-practices).

@@ -93,7 +93,7 @@ export default function TrackedNewsletterForm({
         </div>
         <div className="mt-2 flex w-full rounded-md shadow-sm sm:ml-3 sm:mt-0">
           <button
-            className={`w-full rounded-md bg-cyan-700 px-4 py-2 font-medium text-white sm:py-0 ${
+            className={`w-full rounded-md bg-gray-950 px-4 py-2 font-medium text-white hover:bg-gray-800 dark:bg-gray-50 dark:text-gray-950 sm:py-0 dark:hover:bg-gray-200${
               subscribed
                 ? 'cursor-default opacity-90'
                 : 'hover:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900'

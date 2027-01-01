@@ -546,7 +546,7 @@ export default function CheatSheet() {
           {currentSheet && (
             <div className="space-y-8">
               <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-cyan-400">
+                <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-700">
                   {currentIcon &&
                     React.createElement(currentIcon, {
                       className: 'h-8 w-8 text-white',

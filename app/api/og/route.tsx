@@ -8,69 +8,58 @@ import { allBlogs } from 'contentlayer/generated'
 // public/static/images/twitter-card.png, which doesn't exist — every
 // page's fallback OG/Twitter image was already broken (404).
 // Only published post titles are rendered, so nobody can put their own text on the owner's card.
-const POST_TITLES = new Set(allBlogs.filter((p) => p.draft !== true).map((p) => p.title))
+const POSTS = new Map(allBlogs.filter((p) => p.draft !== true).map((p) => [p.title, p]))
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const requested = searchParams.get('title')
-  const postTitle = requested && POST_TITLES.has(requested) ? requested : undefined
-  const isDefault = !postTitle
-  const title = postTitle || 'M Andriansyah Nurcahya (NC)'
-  const byline = isDefault
-    ? 'Backend Engineer & Tech Lead — distributed systems, Node.js, Go, Kafka'
-    : 'M Andriansyah Nurcahya (NC) — Backend Engineer & Tech Lead'
+  const post = requested ? POSTS.get(requested) : undefined
+  const title = post?.title || 'Andriansyah Nurcahya'
+  const byline = post
+    ? 'nc-andriansyah.me'
+    : 'Backend engineer. What broke and how I fixed it. nc-andriansyah.me'
+  const column = { display: 'flex', flexDirection: 'column' as const, width: '100%' }
 
   return new ImageResponse(
-    (
+    post?.claim ? (
+      <div style={{ ...column, height: '100%', color: '#0b1a10' }}>
+        <div
+          style={{
+            ...column,
+            flex: 1,
+            justifyContent: 'center',
+            padding: '0 72px',
+            background: '#35d46a',
+          }}
+        >
+          <div style={{ display: 'flex', fontSize: 32 }}>{`${post.said}:`}</div>
+          <div style={{ display: 'flex', fontSize: post.claim.length > 12 ? 96 : 160 }}>
+            {post.claim}
+          </div>
+        </div>
+        <div style={{ ...column, padding: '40px 72px', background: '#0b1a10', color: '#ffffff' }}>
+          <div style={{ display: 'flex', fontSize: 40 }}>{post.truth}</div>
+          <div style={{ display: 'flex', fontSize: 24, marginTop: 16, color: '#35d46a' }}>
+            {byline}
+          </div>
+        </div>
+      </div>
+    ) : (
       <div
         style={{
+          ...column,
           height: '100%',
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#0a0a0a',
-          backgroundImage:
-            'radial-gradient(circle at 85% 15%, rgba(6,182,212,0.25), transparent 55%), radial-gradient(circle at 5% 95%, rgba(59,130,246,0.2), transparent 50%)',
-          padding: '72px',
-          fontFamily: 'system-ui, sans-serif',
+          padding: 72,
+          background: '#fbfdfb',
+          color: '#0b1a10',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            fontSize: 28,
-            fontWeight: 700,
-            color: '#22d3ee',
-          }}
-        >
-          nc-andriansyah.me
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            fontSize: isDefault ? 64 : 58,
-            fontWeight: 800,
-            lineHeight: 1.15,
-            color: '#f9fafb',
-            maxWidth: 980,
-          }}
-        >
+        <div style={{ display: 'flex', width: 96, height: 16, background: '#0b1a10' }} />
+        <div style={{ display: 'flex', fontSize: 68, lineHeight: 1.15, maxWidth: 1000 }}>
           {title}
         </div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 16,
-            fontSize: 26,
-            color: '#9ca3af',
-          }}
-        >
-          {byline}
-        </div>
+        <div style={{ display: 'flex', fontSize: 28 }}>{byline}</div>
       </div>
     ),
     { width: 1200, height: 630 }

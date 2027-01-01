@@ -41,7 +41,7 @@ export default function PostCTA({ slug }: { slug?: string }) {
           href="/hire-me"
           event={UMAMI_EVENTS.POST_HIRE_CTA_CLICK}
           eventData={{ slug }}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-dark-bg transition-opacity hover:bg-cyan-300 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-gray-950 px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:bg-gray-50 dark:text-gray-950 dark:hover:bg-gray-200 dark:focus:ring-offset-gray-900"
         >
           Work with me →
         </TrackedLink>

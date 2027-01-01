@@ -1,3 +1,4 @@
+import ClaimBlock from '@/components/ClaimBlock'
 import { ReactNode } from 'react'
 import { CoreContent } from 'pliny/utils/contentlayer'
 import type { Blog, Authors } from 'contentlayer/generated'
@@ -134,7 +135,7 @@ export default function PostLayout({
         <ScrollTopAndComment />
         <article>
           <div className="xl:divide-y xl:divide-gray-200 xl:dark:divide-gray-700">
-            <header className="bleed border-b-[6px] border-cyan-400 bg-cyan-400 px-4 pb-7 pt-5 dark:bg-dark-bg">
+            <header className="bleed border-b border-gray-200 px-4 pb-7 pt-5 dark:border-gray-700 xl:border-b-0">
               <div className="mx-auto max-w-[42rem] space-y-3 text-gray-950 dark:text-gray-50 [&_a]:!text-inherit [&_li]:!text-inherit [&_ol]:!text-inherit [&_span]:!text-inherit">
                 <Breadcrumb
                   items={[
@@ -186,26 +187,22 @@ export default function PostLayout({
                   )}
                 </div>
 
-                {claim && (
-                  <div>
-                    {said && <p className="text-base font-semibold">{said}:</p>}
-                    <p className="claim text-[clamp(3.25rem,9vw,6rem)] dark:text-cyan-400">
-                      {claim}
-                    </p>
-                    {truth && (
-                      <p className="mt-2 bg-gray-950 px-3 py-2 text-lg font-extrabold leading-snug text-white">
-                        {truth}
-                      </p>
-                    )}
-                  </div>
-                )}
-
                 {/* Title */}
                 <div>
                   <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">{title}</h1>
                 </div>
               </div>
             </header>
+
+            {claim && (
+              <ClaimBlock
+                said={said}
+                claim={claim}
+                truth={truth}
+                className="bleed"
+                claimClassName="text-[clamp(3.25rem,9vw,6rem)]"
+              />
+            )}
 
             {/* Main Content */}
             <div className="mx-auto max-w-[42rem] pb-8 pt-8">

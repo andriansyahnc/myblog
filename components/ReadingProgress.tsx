@@ -7,7 +7,7 @@ export default function ReadingProgress() {
 
   return (
     <div
-      className="fixed left-0 top-0 h-1 bg-cyan-400 transition-all duration-200 ease-out dark:from-cyan-400 dark:to-cyan-300"
+      className="fixed left-0 top-0 h-1 bg-gray-950 transition-all duration-200 ease-out dark:bg-gray-50"
       style={{ width: `${progress}%` }}
       role="progressbar"
       aria-valuenow={Math.round(progress)}

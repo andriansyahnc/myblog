@@ -37,7 +37,7 @@ export default function RelatedPosts({ currentTags, allPosts, currentSlug }: Rel
     <div className="space-y-6 py-8">
       <div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Related Posts</h2>
-        <div className="mt-2 h-1 w-16 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600" />
+        <div className="mt-2 h-1 w-16 rounded-full bg-cyan-400" />
       </div>
       <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
         {relatedPosts.map((post) => (

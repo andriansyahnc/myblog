@@ -108,7 +108,7 @@ export default function TagsPageClient() {
                 }}
                 className={`rounded-lg px-4 py-2 text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 dark:focus-visible:ring-cyan-400 dark:focus-visible:ring-offset-gray-900 ${
                   viewMode === 'popular'
-                    ? 'bg-gradient-to-r from-cyan-700 to-blue-700 text-white shadow-md'
+                    ? 'border border-cyan-400 text-cyan-400'
                     : 'border border-gray-300 bg-white text-gray-700 hover:border-cyan-500 hover:text-cyan-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-cyan-400 dark:hover:text-cyan-400'
                 }`}
               >
@@ -118,7 +118,7 @@ export default function TagsPageClient() {
                 onClick={() => setViewMode('alphabetical')}
                 className={`rounded-lg px-4 py-2 text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 dark:focus-visible:ring-cyan-400 dark:focus-visible:ring-offset-gray-900 ${
                   viewMode === 'alphabetical'
-                    ? 'bg-gradient-to-r from-cyan-700 to-blue-700 text-white shadow-md'
+                    ? 'border border-cyan-400 text-cyan-400'
                     : 'border border-gray-300 bg-white text-gray-700 hover:border-cyan-500 hover:text-cyan-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-cyan-400 dark:hover:text-cyan-400'
                 }`}
               >
@@ -128,7 +128,7 @@ export default function TagsPageClient() {
                 onClick={() => setViewMode('all')}
                 className={`rounded-lg px-4 py-2 text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 dark:focus-visible:ring-cyan-400 dark:focus-visible:ring-offset-gray-900 ${
                   viewMode === 'all'
-                    ? 'bg-gradient-to-r from-cyan-700 to-blue-700 text-white shadow-md'
+                    ? 'border border-cyan-400 text-cyan-400'
                     : 'border border-gray-300 bg-white text-gray-700 hover:border-cyan-500 hover:text-cyan-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-cyan-400 dark:hover:text-cyan-400'
                 }`}
               >

@@ -1,6 +1,6 @@
 import 'css/tailwind.css'
 
-import { Space_Grotesk } from 'next/font/google'
+import { IBM_Plex_Mono, Space_Grotesk } from 'next/font/google'
 import { Analytics, AnalyticsConfig } from 'pliny/analytics'
 import SearchGate from '@/components/SearchGate'
 import Header from '@/components/Header'
@@ -19,6 +19,13 @@ const space_grotesk = Space_Grotesk({
   variable: '--font-space-grotesk',
   preload: true,
   fallback: ['system-ui', 'arial'],
+})
+
+const plex_mono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '600'],
+  display: 'swap',
+  variable: '--font-plex-mono',
 })
 
 export const metadata: Metadata = {
@@ -72,7 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang={siteMetadata.language}
-      className={`${space_grotesk.variable} scroll-smooth`}
+      className={`${space_grotesk.variable} ${plex_mono.variable} scroll-smooth`}
       suppressHydrationWarning
     >
       <link rel="apple-touch-icon" sizes="76x76" href="/static/favicons/apple-touch-icon.png" />
@@ -82,9 +89,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <link rel="mask-icon" href="/static/favicons/safari-pinned-tab.svg" color="#5bbad5" />
       <meta name="msapplication-TileColor" content="#000000" />
       <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eaf4ff" />
-      <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000" />
+      <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1116" />
       <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
-      <body className="bg-sky-100 pl-[calc(100vw-100%)] text-slate-800 antialiased dark:bg-[#0a0a0a] dark:text-gray-100">
+      <body className="bg-sky-100 pl-[calc(100vw-100%)] text-slate-800 antialiased dark:bg-dark-bg dark:text-gray-100">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-cyan-600 focus:px-4 focus:py-2 focus:text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2"

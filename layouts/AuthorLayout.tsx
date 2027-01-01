@@ -33,9 +33,7 @@ export default function AuthorLayout({ children, content }: Props) {
             <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 sm:text-5xl md:text-6xl">
               {name}
             </h1>
-            <p className="mt-2 text-xl font-semibold text-cyan-600 dark:text-cyan-400">
-              {occupation}
-            </p>
+            <p className="mt-2 text-xl font-semibold text-gray-200">{occupation}</p>
             <p className="mt-1 text-lg text-gray-600 dark:text-gray-400">{company}</p>
 
             {/* Social Links */}
@@ -52,7 +50,7 @@ export default function AuthorLayout({ children, content }: Props) {
               <a
                 href="/static/cv.pdf"
                 download="Andriansyah-CV.pdf"
-                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-700 to-blue-700 px-6 py-3 font-semibold text-white transition-all hover:shadow-lg hover:shadow-cyan-500/50 focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2"
+                className="inline-flex items-center gap-2 rounded-lg bg-cyan-400 px-6 py-3 font-semibold text-dark-bg transition-all hover:bg-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2"
               >
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -100,7 +98,7 @@ export default function AuthorLayout({ children, content }: Props) {
       </div>
 
       {/* MDX Content */}
-      <div className="prose max-w-none py-10 dark:prose-invert">{children}</div>
+      <div className="prose max-w-[70ch] py-10 dark:prose-invert">{children}</div>
     </div>
   )
 }

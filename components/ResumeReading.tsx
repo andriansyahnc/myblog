@@ -64,7 +64,7 @@ export default function ResumeReading() {
             href={`/${recentItem.path}`}
             data-umami-event={UMAMI_EVENTS.RESUME_READING_CLICK}
             data-umami-event-title={recentItem.title}
-            className="focus-ring inline-flex items-center justify-center rounded-full bg-gradient-to-r from-cyan-700 to-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:from-cyan-800 hover:to-blue-800"
+            className="focus-ring inline-flex items-center justify-center rounded-full bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-dark-bg transition-all hover:bg-cyan-300"
           >
             Continue
           </Link>

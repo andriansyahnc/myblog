@@ -6,8 +6,8 @@ import SearchButton from './SearchButton'
 
 const Header = () => {
   return (
-    <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:border-gray-700 dark:bg-gray-950/95 dark:supports-[backdrop-filter]:bg-gray-950/75">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:border-gray-700 dark:bg-gray-950">
+      <div>
         <div className="flex items-center justify-between py-4 sm:py-5">
           {/* Logo */}
           <Link href="/" aria-label={siteMetadata.headerTitle} className="group">

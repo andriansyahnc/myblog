@@ -87,18 +87,6 @@ export default function Footer() {
             <span>{siteMetadata.author}</span>
             <span aria-hidden="true">•</span>
             <span>{`© ${new Date().getFullYear()}`}</span>
-            <span aria-hidden="true">•</span>
-            <Link href="/" className={footerLinkClass}>
-              {siteMetadata.title}
-            </Link>
-          </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            <Link
-              href="https://github.com/timlrx/tailwind-nextjs-starter-blog"
-              className={footerLinkClass}
-            >
-              Tailwind Nextjs Theme
-            </Link>
           </div>
         </div>
       </div>

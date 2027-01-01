@@ -19,7 +19,7 @@ const Card = ({ title, description, imgSrc, href, role, period, techStack, impac
       <div
         className={`${
           imgSrc && 'flex flex-col'
-        } h-full overflow-hidden rounded-2xl border border-gray-300 bg-white transition-all duration-300 focus-within:ring-2 focus-within:ring-cyan-500 hover:border-cyan-500/50 hover:bg-gray-50/50 hover:shadow-lg hover:shadow-cyan-500/20 dark:border-gray-800 dark:bg-gradient-to-br dark:from-dark-card dark:to-dark-bg dark:hover:border-cyan-500/30 dark:hover:shadow-cyan-500/10`}
+        } h-full overflow-hidden rounded-2xl border border-gray-300 bg-white transition-all duration-300 focus-within:ring-2 focus-within:ring-cyan-500 hover:border-cyan-500/50 hover:bg-gray-50/50 hover:shadow-lg hover:shadow-cyan-500/20 dark:border-gray-800 dark:bg-dark-card dark:hover:border-cyan-500/30 dark:hover:shadow-cyan-500/10`}
       >
         {imgSrc &&
           (href ? (
@@ -50,11 +50,7 @@ const Card = ({ title, description, imgSrc, href, role, period, techStack, impac
         <div className="flex flex-1 flex-col space-y-4 p-6">
           {(role || period) && (
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              {role && (
-                <span className="rounded-full bg-cyan-100 px-3 py-1 font-medium text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400">
-                  {role}
-                </span>
-              )}
+              {role && <span className="font-semibold text-gray-200">{role}</span>}
               {period && <span className="text-gray-500 dark:text-gray-400">{period}</span>}
             </div>
           )}
@@ -74,15 +70,13 @@ const Card = ({ title, description, imgSrc, href, role, period, techStack, impac
           <p className="flex-1 text-sm leading-relaxed text-gray-700 dark:text-gray-400">
             {description}
           </p>
-          {impact && (
-            <p className="text-sm font-semibold text-cyan-600 dark:text-cyan-400">{impact}</p>
-          )}
+          {impact && <p className="text-sm font-semibold text-gray-200">{impact}</p>}
           {techStack && techStack.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {techStack.map((tech) => (
                 <span
                   key={tech}
-                  className="rounded-md bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                  className="rounded-md border border-gray-700 px-2 py-0.5 text-xs text-gray-400"
                 >
                   {tech}
                 </span>

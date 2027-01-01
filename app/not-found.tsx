@@ -15,7 +15,7 @@ export default function NotFound() {
         <p className="mb-8">But dont worry, you can find plenty of other things on our homepage.</p>
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-700 to-blue-700 px-6 py-3 text-sm font-medium text-white shadow-lg transition-all hover:from-cyan-800 hover:to-blue-800 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2"
+          className="inline-flex items-center gap-2 rounded-lg bg-cyan-400 px-6 py-3 text-sm font-medium text-dark-bg shadow-lg transition-all hover:bg-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2"
         >
           <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path

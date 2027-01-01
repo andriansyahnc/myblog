@@ -144,7 +144,7 @@ export default function PostLayout({
                 />
 
                 {/* Metadata: Date, Reading Time, Author */}
-                <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-gray-700 dark:text-gray-400">
+                <div className="flex flex-wrap items-center gap-4 font-mono text-sm text-gray-700 dark:text-gray-400">
                   <time dateTime={date} className="flex items-center gap-1.5">
                     <CalendarIcon />
                     <span title={formatDate(date, siteMetadata.locale)}>
@@ -187,7 +187,7 @@ export default function PostLayout({
                 </div>
 
                 {/* Title */}
-                <div className="text-center">
+                <div>
                   <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl md:text-5xl md:leading-tight">
                     {title}
                   </h1>
@@ -195,7 +195,7 @@ export default function PostLayout({
 
                 {/* Tags at top */}
                 {tags && tags.length > 0 && (
-                  <div className="flex flex-wrap items-center justify-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {tags.map((tag) => (
                       <Tag key={tag} text={tag} />
                     ))}
@@ -206,7 +206,7 @@ export default function PostLayout({
 
             {/* Main Content */}
             <div className="pb-8 pt-10">
-              <div className="prose max-w-none dark:prose-invert prose-headings:scroll-mt-20 prose-a:text-cyan-600 hover:prose-a:text-blue-600 dark:prose-a:text-cyan-400 dark:hover:prose-a:text-blue-400">
+              <div className="prose max-w-none dark:prose-invert prose-headings:scroll-mt-20 prose-a:text-cyan-600 hover:prose-a:text-blue-600 dark:prose-a:text-cyan-400 dark:hover:prose-a:text-blue-400 [&>:not(div):not(pre):not(table)]:max-w-[70ch]">
                 {children}
               </div>
 
@@ -236,7 +236,6 @@ export default function PostLayout({
                         {author.avatar && (
                           <div className="flex-shrink-0">
                             <div className="relative">
-                              <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 opacity-75 blur"></div>
                               <Image
                                 src={author.avatar}
                                 width={80}

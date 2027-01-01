@@ -49,10 +49,10 @@ const SOCIAL_LINKS = [
 ]
 
 const primaryButtonClass =
-  'flex w-full items-center justify-center rounded-xl border border-cyan-500/30 bg-white px-6 py-4 text-center font-semibold text-gray-900 shadow-sm transition-all hover:-translate-y-0.5 hover:border-cyan-500 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:bg-gray-800/60 dark:text-gray-100 dark:focus:ring-offset-gray-950'
+  'flex w-full items-center justify-center rounded-xl border border-cyan-500/30 bg-white px-6 py-4 text-center font-semibold text-gray-900 shadow-sm transition-all hover:-translate-y-0.5 hover:border-cyan-500 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:bg-gray-800 dark:text-gray-100 dark:focus:ring-offset-gray-950'
 
 const secondaryButtonClass =
-  'flex w-full items-center justify-between rounded-xl border border-gray-200 bg-white px-5 py-3.5 text-left text-sm text-gray-700 transition-all hover:border-cyan-500/60 hover:text-cyan-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:border-gray-700 dark:bg-gray-800/40 dark:text-gray-300 dark:hover:text-cyan-400 dark:focus:ring-offset-gray-950'
+  'flex w-full items-center justify-between rounded-xl border border-gray-200 bg-white px-5 py-3.5 text-left text-sm text-gray-700 transition-all hover:border-cyan-500/60 hover:text-cyan-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:text-cyan-400 dark:focus:ring-offset-gray-950'
 
 export default function LinksPage() {
   return (
@@ -60,7 +60,6 @@ export default function LinksPage() {
       {/* Header */}
       <div className="flex flex-col items-center text-center">
         <div className="relative mb-4 h-24 w-24">
-          <div className="absolute inset-0 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 opacity-50 blur-xl" />
           <Image
             src="/static/images/avatar.jpeg"
             alt={siteMetadata.author}
@@ -95,7 +94,7 @@ export default function LinksPage() {
       </div>
 
       {/* Newsletter */}
-      <div className="mt-6 rounded-xl border border-cyan-500/30 bg-gradient-to-br from-white to-cyan-50/40 p-5 dark:border-cyan-500/20 dark:from-dark-card dark:to-cyan-950/20">
+      <div className="mt-6 rounded-xl border border-cyan-500/30 p-5 dark:border-cyan-500/20">
         <h2 className="text-base font-bold text-gray-900 dark:text-gray-100">
           Get new backend posts by email
         </h2>

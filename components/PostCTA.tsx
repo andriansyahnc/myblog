@@ -10,7 +10,7 @@ export default function PostCTA({ slug }: { slug?: string }) {
   return (
     <div className="mt-12 space-y-4">
       {/* Newsletter */}
-      <div className="relative overflow-hidden rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-white to-cyan-50/40 p-6 dark:border-cyan-500/20 dark:from-dark-card dark:to-cyan-950/20 sm:p-8">
+      <div className="relative overflow-hidden rounded-2xl border border-cyan-500/30 p-6 dark:border-cyan-500/20 sm:p-8">
         <div
           className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-cyan-500/10 blur-3xl"
           aria-hidden="true"
@@ -30,7 +30,7 @@ export default function PostCTA({ slug }: { slug?: string }) {
       </div>
 
       {/* Consulting nudge */}
-      <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800/40 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800 sm:flex-row sm:items-center">
         <p className="text-sm text-gray-700 dark:text-gray-300">
           <span className="font-semibold text-gray-900 dark:text-gray-100">
             Dealing with something like this in production?
@@ -41,7 +41,7 @@ export default function PostCTA({ slug }: { slug?: string }) {
           href="/hire-me"
           event={UMAMI_EVENTS.POST_HIRE_CTA_CLICK}
           eventData={{ slug }}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-700 to-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-dark-bg transition-opacity hover:bg-cyan-300 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
         >
           Work with me →
         </TrackedLink>

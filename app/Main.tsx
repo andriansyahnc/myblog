@@ -52,6 +52,7 @@ interface Post {
   slug: string
   date: string
   title: string
+  said?: string
   claim?: string
   truth?: string
 }
@@ -66,10 +67,18 @@ export default function Home({ posts }: { posts: Post[] }) {
 
   return (
     <div>
-      <h1 className="sr-only">M Andriansyah Nurcahya, backend engineer</h1>
-      {claims.map(({ slug, title, claim, truth }) => (
+      <div className="bleed bg-cyan-400 px-4 pt-6 text-gray-950 dark:bg-dark-bg dark:text-gray-50 sm:px-[5vw]">
+        <h1 className="max-w-[34ch] text-xl font-extrabold leading-snug sm:text-2xl">
+          Backend engineer. I write down what broke and how I fixed it.
+        </h1>
+        <Link href="/hire-me" className="focus-ring mt-1 inline-block py-2 font-semibold underline">
+          Work with me
+        </Link>
+      </div>
+      {claims.map(({ slug, title, said, claim, truth }) => (
         <Link key={slug} href={`/blog/${slug}`} className="focus-ring bleed group block">
           <div className="bg-cyan-400 px-4 pb-6 pt-8 text-gray-950 sm:px-[5vw] sm:pt-12">
+            {said && <p className="text-lg font-semibold">{said}:</p>}
             <p className="claim text-[clamp(5rem,22vw,20rem)]">{claim}</p>
           </div>
           <div className="bg-gray-950 px-4 pb-8 pt-6 sm:px-[5vw]">
@@ -82,14 +91,7 @@ export default function Home({ posts }: { posts: Post[] }) {
       ))}
 
       <div className="mx-auto max-w-3xl">
-        <p className="py-12 font-serif text-xl leading-9">
-          I&apos;m NC, a backend engineer and tech lead with 15+ years in backend work. I write down
-          what broke and how I fixed it. If yours is broken now,{' '}
-          <Link href="/hire-me" className={linkClass}>
-            work with me
-          </Link>
-          .
-        </p>
+        <div className="pt-8" />
 
         <ResumeReading />
 

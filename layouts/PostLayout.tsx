@@ -111,7 +111,8 @@ export default function PostLayout({
   posts,
   children,
 }: LayoutProps) {
-  const { filePath, path, slug, date, lastmod, title, tags, readingTime, claim } = content
+  const { filePath, path, slug, date, lastmod, title, tags, readingTime, said, claim, truth } =
+    content
   const basePath = path?.split('/')[0] || 'blog'
   const sectionLabel =
     basePath === 'blog' ? 'Articles' : basePath.charAt(0).toUpperCase() + basePath.slice(1)
@@ -140,7 +141,6 @@ export default function PostLayout({
                   items={[
                     { label: 'Home', href: '/' },
                     { label: sectionLabel, href: `/${basePath}` },
-                    { label: title },
                   ]}
                 />
 
@@ -188,7 +188,17 @@ export default function PostLayout({
                 </div>
 
                 {claim && (
-                  <p className="claim text-[clamp(3.25rem,9vw,6rem)] dark:text-cyan-400">{claim}</p>
+                  <div>
+                    {said && <p className="text-base font-semibold">{said}:</p>}
+                    <p className="claim text-[clamp(3.25rem,9vw,6rem)] dark:text-cyan-400">
+                      {claim}
+                    </p>
+                    {truth && (
+                      <p className="mt-2 bg-gray-950 px-3 py-2 text-lg font-extrabold leading-snug text-white">
+                        {truth}
+                      </p>
+                    )}
+                  </div>
                 )}
 
                 {/* Title */}
@@ -200,18 +210,18 @@ export default function PostLayout({
 
             {/* Main Content */}
             <div className="mx-auto max-w-[42rem] pb-8 pt-8">
-              {/* Tags at top */}
+              <div className="prose max-w-none font-serif text-lg leading-8 dark:prose-invert prose-headings:scroll-mt-20 prose-headings:font-sans prose-a:text-cyan-600 hover:prose-a:text-blue-600 prose-code:before:content-none prose-code:after:content-none dark:prose-a:text-cyan-400 dark:hover:prose-a:text-blue-400 sm:text-[1.1875rem]">
+                {children}
+              </div>
+
+              {/* Tags */}
               {tags && tags.length > 0 && (
-                <div className="mb-8 flex flex-wrap items-center gap-2">
+                <div className="mt-10 flex flex-wrap items-center gap-2">
                   {tags.map((tag) => (
                     <Tag key={tag} text={tag} />
                   ))}
                 </div>
               )}
-              <div className="prose max-w-none font-serif text-lg leading-8 dark:prose-invert prose-headings:scroll-mt-20 prose-headings:font-sans prose-a:text-cyan-600 hover:prose-a:text-blue-600 prose-code:before:content-none prose-code:after:content-none dark:prose-a:text-cyan-400 dark:hover:prose-a:text-blue-400 sm:text-[1.1875rem]">
-                {children}
-              </div>
-
               {/* Conversion CTA: newsletter + consulting nudge */}
               <PostCTA slug={slug} />
 

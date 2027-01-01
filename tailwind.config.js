@@ -34,8 +34,9 @@ module.exports = {
         14: '3.5rem',
       },
       fontFamily: {
-        sans: ['var(--font-archivo)', ...fontFamily.sans],
-        serif: ['var(--font-source-serif)', ...fontFamily.serif],
+        sans: fontFamily.sans,
+        serif: ['Charter', 'Bitstream Charter', ...fontFamily.serif],
+        claim: ['var(--font-anton)', 'Impact', 'sans-serif'],
       },
       colors: {
         primary: green,
@@ -101,6 +102,7 @@ module.exports = {
             },
             code: {
               color: theme('colors.gray.800'),
+              fontWeight: '400',
             },
           },
         },
@@ -116,9 +118,10 @@ module.exports = {
               fontWeight: '700',
             },
             code: { color: theme('colors.gray.200') },
-            p: {
+            'p,li': {
               color: theme('colors.gray.300'),
             },
+            strong: { color: theme('colors.gray.100') },
           },
         },
       }),

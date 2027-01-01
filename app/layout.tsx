@@ -1,6 +1,6 @@
 import 'css/tailwind.css'
 
-import { Archivo, Source_Serif_4 } from 'next/font/google'
+import { Anton } from 'next/font/google'
 import { Analytics, AnalyticsConfig } from 'pliny/analytics'
 import SearchGate from '@/components/SearchGate'
 import Header from '@/components/Header'
@@ -13,18 +13,12 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import { WebSiteSchema } from '@/components/seo/JsonLd'
 import Script from 'next/script'
 
-const archivo = Archivo({
+// The only webfont: the huge claims. Everything else is the reader's own fonts.
+const anton = Anton({
   subsets: ['latin'],
-  axes: ['wdth'],
+  weight: '400',
   display: 'swap',
-  variable: '--font-archivo',
-  fallback: ['system-ui', 'arial'],
-})
-
-const source_serif = Source_Serif_4({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-source-serif',
+  variable: '--font-anton',
 })
 
 export const metadata: Metadata = {
@@ -78,7 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang={siteMetadata.language}
-      className={`${archivo.variable} ${source_serif.variable} scroll-smooth [scrollbar-gutter:stable]`}
+      className={`${anton.variable} scroll-smooth [scrollbar-gutter:stable]`}
       suppressHydrationWarning
     >
       <link rel="apple-touch-icon" sizes="76x76" href="/static/favicons/apple-touch-icon.png" />

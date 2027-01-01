@@ -17,9 +17,8 @@
 
   /* the system's own words, set as large as the page allows */
   .claim {
-    @apply font-black;
-    font-stretch: 62%;
-    line-height: 0.86;
+    @apply font-claim font-normal;
+    line-height: 1;
   }
 
   .focus-ring {

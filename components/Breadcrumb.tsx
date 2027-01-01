@@ -18,7 +18,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
 
           return (
             <li key={`${item.label}-${index}`} className="inline-flex items-center gap-2">
-              {item.href && !isLast ? (
+              {item.href ? (
                 <Link
                   href={item.href}
                   className="focus-ring rounded text-gray-700 transition-colors hover:text-cyan-600 dark:text-gray-200 dark:hover:text-cyan-400"

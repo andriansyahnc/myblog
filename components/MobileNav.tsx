@@ -103,7 +103,7 @@ const MobileNav = () => {
         aria-label="Toggle Menu"
         aria-expanded={navShow}
         onClick={onToggleNav}
-        className="inline-flex h-11 w-11 items-center justify-center rounded-lg p-2 text-gray-950 hover:bg-gray-950/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gray-950 sm:hidden"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-lg p-2 hover:bg-gray-950/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current sm:hidden"
       >
         <HamburgerIcon open={navShow} />
       </button>

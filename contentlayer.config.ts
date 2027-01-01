@@ -63,6 +63,7 @@ export const Blog = defineDocumentType(() => ({
     lastmod: { type: 'date' },
     draft: { type: 'boolean' },
     summary: { type: 'string' },
+    said: { type: 'string' },
     claim: { type: 'string' },
     truth: { type: 'string' },
     images: { type: 'json' },

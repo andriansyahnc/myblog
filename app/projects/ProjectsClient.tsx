@@ -26,7 +26,7 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 
 const CATEGORY_LABELS: Record<string, string> = {
   work: '💼 Work',
-  consulting: '🤝 Consulting',
+  consulting: 'Consulting',
   client: '👥 Client',
 }
 

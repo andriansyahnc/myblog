@@ -73,7 +73,7 @@ export default function HireMe() {
           </span>
 
           <div className="space-y-4">
-            <h1 className="bg-gradient-to-r from-cyan-500 to-blue-600 bg-clip-text text-3xl font-extrabold leading-tight tracking-tight text-transparent sm:text-4xl md:text-6xl">
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl md:text-6xl">
               Work With Me
             </h1>
             <p className="max-w-2xl text-lg leading-7 text-gray-600 dark:text-gray-400">
@@ -151,7 +151,7 @@ export default function HireMe() {
                 eventData={{ source: 'booking' }}
                 className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-cyan-700 to-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-md transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
               >
-                📅 Book a call →
+                Book a call →
               </TrackedLink>
               <span className="text-sm text-gray-500 dark:text-gray-400">
                 or email{' '}

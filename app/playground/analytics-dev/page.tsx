@@ -16,7 +16,7 @@ export default function AnalyticsDevPage() {
   return (
     <div className="space-y-8 py-6">
       <div className="space-y-2">
-        <h1 className="bg-gradient-to-r from-cyan-500 to-blue-600 bg-clip-text text-3xl font-extrabold text-transparent sm:text-4xl">
+        <h1 className="text-3xl font-extrabold text-gray-900 dark:text-gray-100 sm:text-4xl">
           Analytics Event Tester
         </h1>
         <p className="text-gray-700 dark:text-gray-300">

@@ -81,7 +81,7 @@ export default function JsonBeautifier() {
               />
             </svg>
           </Link>
-          <h1 className="bg-gradient-to-r from-cyan-500 to-blue-600 bg-clip-text text-3xl font-extrabold leading-9 tracking-tight text-transparent sm:text-4xl sm:leading-10 md:text-5xl md:leading-14">
+          <h1 className="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-5xl md:leading-14">
             JSON Beautifier
           </h1>
         </div>
@@ -124,7 +124,7 @@ export default function JsonBeautifier() {
                 onClick={beautifyJson}
                 className="flex-1 rounded-lg bg-gradient-to-r from-cyan-700 to-blue-700 px-6 py-3 font-medium text-white shadow-md transition-all hover:from-cyan-800 hover:to-blue-800 hover:shadow-lg"
               >
-                ✨ Beautify
+                Beautify
               </button>
               <button
                 onClick={minifyJson}
@@ -147,7 +147,7 @@ export default function JsonBeautifier() {
               onClick={beautifyJson}
               className="w-full rounded-lg bg-gradient-to-r from-cyan-700 to-blue-700 px-6 py-3 font-medium text-white shadow-md transition-all hover:from-cyan-800 hover:to-blue-800 hover:shadow-lg"
             >
-              ✨ Beautify
+              Beautify
             </button>
             <button
               onClick={minifyJson}

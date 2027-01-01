@@ -62,19 +62,17 @@ for (const group of companies) {
 function PositionEntry({ item }: { item: ProjectEntry }) {
   return (
     <div>
-      <p className="text-sm font-medium text-cyan-600 dark:text-cyan-400">{item.role}</p>
+      <p className="text-sm font-medium text-gray-200">{item.role}</p>
       <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
         {item.description}
       </p>
-      {item.impact && (
-        <p className="mt-2 text-xs font-semibold text-cyan-600 dark:text-cyan-400">{item.impact}</p>
-      )}
+      {item.impact && <p className="mt-2 text-xs font-semibold text-gray-300">{item.impact}</p>}
       {item.techStack && item.techStack.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {item.techStack.map((tech) => (
             <span
               key={tech}
-              className="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300"
+              className="rounded-md border border-gray-700 px-2 py-0.5 text-xs text-gray-400"
             >
               {tech}
             </span>
@@ -100,7 +98,7 @@ export default function WorkTimeline() {
               <div className="absolute left-[11px] top-6 h-3 w-3 rounded-full bg-cyan-500 md:left-[15px]" />
 
               {/* Company card */}
-              <div className="flex-1 rounded-xl border border-gray-200 bg-white p-5 transition-all hover:border-cyan-500/50 hover:shadow-md hover:shadow-cyan-500/10 dark:border-gray-700 dark:bg-gray-800/60 dark:hover:border-cyan-500/30">
+              <div className="flex-1 rounded-xl border border-gray-200 bg-white p-5 transition-all hover:border-cyan-500/50 hover:shadow-md hover:shadow-cyan-500/10 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-cyan-500/30">
                 {/* Company header */}
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -124,7 +122,7 @@ export default function WorkTimeline() {
                       {badge.label}
                     </span>
                   </div>
-                  <span className="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-500 dark:bg-gray-700 dark:text-gray-400">
+                  <span className="shrink-0 rounded-full bg-gray-100 px-3 py-1 font-mono text-xs text-gray-500 dark:bg-gray-700 dark:text-gray-400">
                     {group.period}
                   </span>
                 </div>
@@ -153,7 +151,7 @@ export default function WorkTimeline() {
                               item.title
                             )}
                           </h4>
-                          <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500 dark:bg-gray-700 dark:text-gray-400">
+                          <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 font-mono text-xs text-gray-500 dark:bg-gray-700 dark:text-gray-400">
                             {item.period}
                           </span>
                         </div>

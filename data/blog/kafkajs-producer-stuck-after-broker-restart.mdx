@@ -8,7 +8,18 @@ draft: false
 
 A broker goes unreachable for ten seconds and comes back. A new producer connects to it and sends without trouble. The producer that was already running gets nothing through for the next minute:
 
-![Terminal output: the old producer sends zero messages for 60 seconds after the broker is back, while a new producer sends fine](/static/images/posts/kafkajs-producer-stuck/repro-run.png)
+```text
+$ node repro.js
+t=  5s  ok= 24  failed=  0  healthy
+t= 15s  ok=  0  failed=  0  broker unreachable
+t= 25s  ok=  0  failed=  0  broker is back
+t= 35s  ok=  0  failed=  0  broker is back
+t= 45s  ok=  0  failed=  0  broker is back
+t= 55s  ok=  0  failed=  0  broker is back
+t= 65s  ok=  0  failed= 11  broker is back
+t= 75s  ok=  0  failed= 51  broker is back
+        a NEW producer connects and sends fine
+```
 
 The cause is in kafkajs 2.2.4, still the latest release on npm. It was reported in [tulios/kafkajs#1813](https://github.com/tulios/kafkajs/issues/1813), from a load test against a three-broker AWS MSK cluster.
 
@@ -51,7 +62,19 @@ const socketFactory = (args) => {
 }
 ```
 
-![Socket log: each new socket has end() called right after creation, finishes its handshake, then fails with write after end](/static/images/posts/kafkajs-producer-stuck/socket-trace.png)
+```text
+$ node trace.js
+socket #187  created
+socket #187  end() called
+socket #187  TLS handshake finished
+socket #187  error: write after end
+socket #187  end() called
+socket #188  created
+socket #188  end() called
+socket #188  TLS handshake finished
+socket #188  error: write after end
+socket #188  end() called
+```
 
 ## Reproduce it
 

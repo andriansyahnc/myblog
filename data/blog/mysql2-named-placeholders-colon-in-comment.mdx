@@ -30,7 +30,16 @@ mysql2 turns named placeholders into `?` in two passes, and in the affected vers
 
 Every value after the comment moves one place. Here is what the client sends to the server:
 
-![SQL formatted by mysql2 3.24.6 and 3.25.0. On 3.24.6 the comment holds a question mark and the WHERE clause compares id with NULL](/static/images/posts/mysql2-named-placeholders/formatted-sql.png)
+```text
+$ node edge.js # what the client sends
+
+# mysql2 3.24.6
+"UPDATE t SET b = 500 -- was ?\nWHERE id = NULL"
+"UPDATE t SET b = 500 -- cron runs at 10?\nWHERE id = NULL"
+# mysql2 3.25.0
+"UPDATE t SET b = 500 -- was :old\nWHERE id = 1"
+"UPDATE t SET b = 500 -- cron runs at 10:30\nWHERE id = 1"
+```
 
 The same thing happens with `/* */` comments, `#` comments and backtick identifiers. Single-quoted strings are safe.
 
@@ -93,7 +102,14 @@ npm i mysql2@3.25.0 && node repro.js
 docker rm -f mysql2-repro
 ```
 
-![Output of repro.js. On mysql2 3.24.6 account 2 changes in the first case and no row changes in the second. On 3.25.0 account 1 changes in both](/static/images/posts/mysql2-named-placeholders/repro-run.png)
+```text
+$ node repro.js # mysql2 3.24.6, then 3.25.0 (MySQL 8.4)
+
+mysql2 3.24.6 | name in comment | affected=1 | #1=100 #2=500
+mysql2 3.24.6 | time in comment | affected=0 | #1=100 #2=100
+mysql2 3.25.0 | name in comment | affected=1 | #1=500 #2=100
+mysql2 3.25.0 | time in comment | affected=1 | #1=500 #2=100
+```
 
 ## Which versions are affected
 

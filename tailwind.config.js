@@ -23,15 +23,29 @@ module.exports = {
       },
       fontFamily: {
         sans: ['var(--font-space-grotesk)', ...fontFamily.sans],
+        mono: ['var(--font-plex-mono)', ...fontFamily.mono],
       },
       colors: {
         primary: colors.cyan,
         secondary: colors.blue,
-        gray: colors.gray,
+        // Dark-only palette: 950 page, 900/800 the one surface, 700 divider, 600 control border
+        gray: {
+          50: '#f5f4f1',
+          100: '#e8e6e1',
+          200: '#d6d5d1',
+          300: '#c3c6cc',
+          400: '#a3a9b3',
+          500: '#8f97a3',
+          600: '#697382',
+          700: '#2a303a',
+          800: '#171b22',
+          900: '#171b22',
+          950: '#0e1116',
+        },
         dark: {
-          bg: '#0a0a0a',
-          card: '#1a1a1a',
-          border: '#2a2a2a',
+          bg: '#0e1116',
+          card: '#171b22',
+          border: '#2a303a',
         },
       },
       backgroundImage: {
@@ -71,7 +85,7 @@ module.exports = {
               fontWeight: '600',
             },
             code: {
-              color: theme('colors.indigo.500'),
+              color: theme('colors.gray.200'),
             },
           },
         },
@@ -79,12 +93,7 @@ module.exports = {
           css: {
             a: {
               color: theme('colors.cyan.400'),
-              '&:hover': {
-                backgroundImage: 'linear-gradient(135deg, #22d3ee 0%, #60a5fa 100%)',
-                backgroundClip: 'text',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              },
+              '&:hover': { color: theme('colors.cyan.300') },
               code: { color: theme('colors.cyan.400') },
             },
             'h1,h2,h3,h4,h5,h6': {

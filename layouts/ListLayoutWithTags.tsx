@@ -3,18 +3,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { slug } from 'github-slugger'
-import { formatDate } from 'pliny/utils/formatDate'
 import { CoreContent } from 'pliny/utils/contentlayer'
 import type { Blog } from 'contentlayer/generated'
 import Link from '@/components/Link'
 import Tag from '@/components/Tag'
-import siteMetadata from '@/data/siteMetadata'
 import tagData from 'app/tag-data.json'
 import ScrollTopAndComment from '@/components/ScrollTopAndComment'
 import Breadcrumb from '@/components/Breadcrumb'
 import { UMAMI_EVENTS } from '@/data/umamiEvents'
 import { useUmamiEvent } from '@/hooks/useUmamiEvent'
-import { formatRelativeDate } from '@/utils/formatRelativeDate'
 
 const tagCounts = tagData as Record<string, number>
 const tagKeys = Object.keys(tagCounts)
@@ -100,7 +97,7 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
               <span
                 key={page}
                 aria-current="page"
-                className="rounded-md bg-gradient-to-r from-cyan-700 to-blue-700 px-3 py-2 text-sm font-semibold text-white"
+                className="rounded-md bg-cyan-400 px-3 py-2 text-sm font-semibold text-dark-bg hover:bg-cyan-300"
               >
                 {page}
               </span>
@@ -284,7 +281,7 @@ export default function ListLayoutWithTags({
         </div>
 
         {/* Collapsible Filters */}
-        <div className="mb-8 rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800/50">
+        <div className="mb-8 rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
           <button
             onClick={() => setFiltersOpen(!filtersOpen)}
             aria-expanded={filtersOpen}
@@ -371,7 +368,7 @@ export default function ListLayoutWithTags({
                       onClick={() => toggleTag(slug(t))}
                       className={`rounded-full px-3 py-1 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-1 dark:focus:ring-offset-gray-800 ${
                         selectedTags.includes(slug(t))
-                          ? 'bg-gradient-to-r from-cyan-700 to-blue-700 text-white shadow-md'
+                          ? 'border border-cyan-400 text-cyan-400'
                           : 'border border-gray-300 bg-white text-gray-700 hover:border-cyan-500 hover:text-cyan-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:border-cyan-400 dark:hover:text-cyan-400'
                       }`}
                     >
@@ -406,53 +403,37 @@ export default function ListLayoutWithTags({
             </p>
           </div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul className="divide-y divide-gray-700 border-y border-gray-700">
             {filteredPosts.map((post) => {
               const { path, date, title, summary, tags, readingTime } = post
               return (
-                <article
-                  key={path}
-                  className="group flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-all hover:-translate-y-1 hover:border-cyan-500 hover:shadow-lg dark:border-gray-700 dark:bg-gray-800/50 dark:hover:border-cyan-400"
-                >
-                  <div className="h-0.5 w-full bg-gradient-to-r from-cyan-500 to-blue-600 opacity-0 transition-opacity group-hover:opacity-100" />
-                  <div className="flex flex-1 flex-col p-6">
-                    <div className="mb-3 flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-                      <time dateTime={date} title={formatDate(date, siteMetadata.locale)}>
-                        {formatRelativeDate(date, siteMetadata.locale)}
-                      </time>
-                      {readingTime && (
-                        <>
-                          <span>•</span>
-                          <span>{readingTime.text}</span>
-                        </>
-                      )}
+                <li key={path}>
+                  <article className="grid gap-2 py-6 md:grid-cols-[11rem_1fr] md:gap-6">
+                    <div className="font-mono text-sm text-gray-400">
+                      <time dateTime={date}>{date.slice(0, 10)}</time>
+                      {readingTime && <span className="block">{readingTime.text}</span>}
                     </div>
-                    <h2 className="mb-3 line-clamp-2 text-xl font-bold leading-tight">
-                      <Link
-                        href={`/${path}`}
-                        className="bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent transition-all group-hover:from-cyan-600 group-hover:to-blue-600 dark:from-gray-100 dark:to-gray-300 dark:group-hover:from-cyan-400 dark:group-hover:to-blue-400"
-                      >
-                        {title}
-                      </Link>
-                    </h2>
-                    <p className="mb-4 line-clamp-3 flex-1 text-sm text-gray-600 dark:text-gray-400">
-                      {summary}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {tags?.slice(0, 3).map((tag) => (
-                        <Tag key={tag} text={tag} />
-                      ))}
-                      {tags && tags.length > 3 && (
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                          +{tags.length - 3}
-                        </span>
-                      )}
+                    <div className="space-y-2">
+                      <h2 className="text-xl font-bold leading-snug">
+                        <Link
+                          href={`/${path}`}
+                          className="focus-ring rounded text-gray-100 hover:text-cyan-400"
+                        >
+                          {title}
+                        </Link>
+                      </h2>
+                      <p className="max-w-[70ch] text-sm text-gray-400">{summary}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {tags?.map((tag) => (
+                          <Tag key={tag} text={tag} />
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                </article>
+                  </article>
+                </li>
               )
             })}
-          </div>
+          </ul>
         )}
 
         {!hasActiveFilters && pagination && pagination.totalPages > 1 && (

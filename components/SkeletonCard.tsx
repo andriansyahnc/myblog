@@ -1,6 +1,6 @@
 export default function SkeletonCard() {
   return (
-    <div className="h-full animate-pulse rounded-2xl border border-gray-300 bg-gray-50 p-6 dark:border-gray-800 dark:bg-gradient-to-br dark:from-dark-card dark:to-dark-bg">
+    <div className="h-full animate-pulse rounded-2xl border border-gray-300 bg-gray-50 p-6 dark:border-gray-800 dark:bg-dark-card">
       <div className="flex h-full flex-col space-y-3">
         {/* Date skeleton */}
         <div className="h-3 w-20 rounded bg-gray-300 dark:bg-gray-700"></div>

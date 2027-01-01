@@ -89,6 +89,14 @@ export default function HireMe() {
                 Node.js · TypeScript · Go · MongoDB · MySQL · Kafka
               </span>
             </div>
+            <TrackedLink
+              href={siteMetadata.booking}
+              event={UMAMI_EVENTS.HIRE_ME_CTA_CLICK}
+              eventData={{ source: 'booking' }}
+              className="inline-flex items-center justify-center rounded-xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-dark-bg shadow-md transition-opacity hover:bg-cyan-300 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+            >
+              Book a call →
+            </TrackedLink>
           </div>
         </div>
 
@@ -149,7 +157,7 @@ export default function HireMe() {
                 href={siteMetadata.booking}
                 event={UMAMI_EVENTS.HIRE_ME_CTA_CLICK}
                 eventData={{ source: 'booking' }}
-                className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-cyan-700 to-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-md transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+                className="inline-flex items-center justify-center rounded-xl bg-cyan-400 px-6 py-3 text-sm font-semibold text-dark-bg shadow-md transition-opacity hover:bg-cyan-300 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
               >
                 Book a call →
               </TrackedLink>

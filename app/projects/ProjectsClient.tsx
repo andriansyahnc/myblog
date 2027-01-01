@@ -25,9 +25,9 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 ]
 
 const CATEGORY_LABELS: Record<string, string> = {
-  work: '💼 Work',
+  work: 'Work',
   consulting: 'Consulting',
-  client: '👥 Client',
+  client: 'Client',
 }
 
 interface ProjectsClientProps {
@@ -157,7 +157,7 @@ export default function ProjectsClient({ projects }: ProjectsClientProps) {
               id="sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm transition-all hover:border-cyan-500 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 dark:border-gray-600 dark:bg-gray-800 dark:hover:border-cyan-400 dark:focus:border-cyan-400 dark:focus:ring-cyan-400"
+              className="rounded-lg border border-gray-300 bg-white py-2 pl-3 pr-9 text-sm transition-all hover:border-cyan-500 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 dark:border-gray-600 dark:bg-gray-800 dark:hover:border-cyan-400 dark:focus:border-cyan-400 dark:focus:ring-cyan-400"
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -181,51 +181,60 @@ export default function ProjectsClient({ projects }: ProjectsClientProps) {
           )}
         </div>
 
-        {/* Category Filter */}
-        {allCategories.length > 0 && (
-          <fieldset className="space-y-2">
-            <legend className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Category
-            </legend>
-            <div className="flex flex-wrap gap-2">
-              {allCategories.map((category) => (
-                <button
-                  key={category}
-                  onClick={() => toggleCategory(category)}
-                  className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
-                    selectedCategories.includes(category)
-                      ? 'bg-cyan-500 text-white dark:bg-cyan-600'
-                      : 'border border-gray-300 bg-white text-gray-700 hover:border-cyan-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-cyan-400'
-                  }`}
-                >
-                  {CATEGORY_LABELS[category]}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        )}
+        <details className="rounded-lg border border-gray-700 bg-gray-800 px-4 py-3">
+          <summary className="cursor-pointer text-sm font-medium text-gray-300">
+            Filters
+            {selectedTechs.length + selectedCategories.length > 0 &&
+              ` (${selectedTechs.length + selectedCategories.length})`}
+          </summary>
+          <div className="space-y-4 pt-4">
+            {/* Category Filter */}
+            {allCategories.length > 0 && (
+              <fieldset className="space-y-2">
+                <legend className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Category
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {allCategories.map((category) => (
+                    <button
+                      key={category}
+                      onClick={() => toggleCategory(category)}
+                      className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                        selectedCategories.includes(category)
+                          ? 'border border-cyan-400 text-cyan-400'
+                          : 'border border-gray-300 bg-white text-gray-700 hover:border-cyan-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-cyan-400'
+                      }`}
+                    >
+                      {CATEGORY_LABELS[category]}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )}
 
-        {/* Tech Stack Filter */}
-        <fieldset className="space-y-2">
-          <legend className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-            Technologies
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {allTechs.map((tech) => (
-              <button
-                key={tech}
-                onClick={() => toggleTech(tech)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
-                  selectedTechs.includes(tech)
-                    ? 'bg-cyan-500 text-white dark:bg-cyan-600'
-                    : 'border border-gray-300 bg-white text-gray-600 hover:border-cyan-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:border-cyan-400'
-                }`}
-              >
-                {tech}
-              </button>
-            ))}
+            {/* Tech Stack Filter */}
+            <fieldset className="space-y-2">
+              <legend className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                Technologies
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {allTechs.map((tech) => (
+                  <button
+                    key={tech}
+                    onClick={() => toggleTech(tech)}
+                    className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
+                      selectedTechs.includes(tech)
+                        ? 'border border-cyan-400 text-cyan-400'
+                        : 'border border-gray-300 bg-white text-gray-600 hover:border-cyan-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:border-cyan-400'
+                    }`}
+                  >
+                    {tech}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
           </div>
-        </fieldset>
+        </details>
 
         {/* Results Info */}
         {(searchQuery || selectedTechs.length > 0 || selectedCategories.length > 0) && (

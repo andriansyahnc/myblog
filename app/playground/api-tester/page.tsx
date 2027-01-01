@@ -425,7 +425,7 @@ export default function ApiTester() {
                     </span>
                   </div>
 
-                  <details className="rounded-md border border-gray-300 bg-gray-50 dark:border-gray-600 dark:bg-gray-800/50">
+                  <details className="rounded-md border border-gray-300 bg-gray-50 dark:border-gray-600 dark:bg-gray-800">
                     <summary className="cursor-pointer px-4 py-2 font-semibold text-gray-900 dark:text-gray-100">
                       Response Headers
                     </summary>

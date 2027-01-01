@@ -9,11 +9,11 @@ draft: false
 
 When building systems that rely on Kafka, ensuring a smooth shutdown process is essential. Abruptly terminating Kafka consumers can lead to data inconsistencies, uncommitted messages, and resource leakage. In this guide, we'll implement a graceful shutdown using KafkaJS that actually holds up in production — not just a `SIGTERM` handler that calls `disconnect()` and hopes for the best.
 
-> **Correction, 1 January 2027.** An earlier version of this post had an `eachBatch` example that could lose messages on shutdown. It also said `consumer.stop()` keeps group membership, and it used an `isShuttingDown` guard inside `eachMessage`. All three were wrong. If you copied the batch example, add `eachBatchAutoResolve: false`.
+> **Correction, 1 January 2027.** An earlier version of this post had an `eachBatch` example that could lose messages on shutdown. It also said `consumer.stop()` keeps group membership, and it used an `isShuttingDown` guard inside `eachMessage`. All three were wrong. If you copied the batch example, add `eachBatchAutoResolve: false`. A second change the same day: the shutdown timeout is now 8 seconds, below Docker's 10, and PM2's `SIGINT` and 1.6 second limit are noted.
 
 ## Why Graceful Shutdown Matters
 
-A graceful shutdown is crucial in a microservice architecture where applications may need to shut down frequently due to deployments or scaling events. Every rolling deploy on Kubernetes, every autoscaling event, every `pm2 reload` sends a `SIGTERM` to your process — often while a consumer is mid-batch. Without handling that signal properly, you risk:
+A graceful shutdown is crucial in a microservice architecture where applications may need to shut down frequently due to deployments or scaling events. Every rolling deploy on Kubernetes, every autoscaling event, every `pm2 reload` sends your process a signal (`SIGTERM` from Kubernetes and Docker, `SIGINT` from PM2) — often while a consumer is mid-batch. Without handling that signal properly, you risk:
 
 - Messages that were already being processed getting cut off mid-flight.
 - Uncommitted offsets, causing the same messages to be redelivered (and reprocessed) after restart.
@@ -69,7 +69,8 @@ async function run() {
   })
 }
 
-const SHUTDOWN_TIMEOUT_MS = 10_000
+// below the 10 seconds Docker waits before SIGKILL
+const SHUTDOWN_TIMEOUT_MS = 8_000
 
 async function shutdown(signal) {
   if (isShuttingDown) return
@@ -104,7 +105,7 @@ run().catch((error) => {
 
 1. **`isShuttingDown` flag.** Only there so a second signal doesn't start a second shutdown. Don't check it inside `eachMessage`: when `eachMessage` returns, KafkaJS treats the message as done, whether or not you processed it.
 2. **`consumer.disconnect()` waits for you.** This is the part most guides get wrong by omission: KafkaJS's `disconnect()` does not abort an in-flight `eachMessage` (or `eachBatch`) call. It waits for the current invocation to finish, commits its offset, and only then closes the connection. You don't need to manually track "am I mid-message" — KafkaJS already does this for you.
-3. **The shutdown timeout is the safety net for the case above.** If your `eachMessage` handler is stuck — say, a downstream HTTP call with no timeout — `disconnect()` will wait for it _forever_. `Promise.race` against a timeout means a hung handler can't hang your deploys too; after 10 seconds you force-exit instead.
+3. **The shutdown timeout is the safety net for the case above.** If your `eachMessage` handler is stuck — say, a downstream HTTP call with no timeout — `disconnect()` will wait for it _forever_. `Promise.race` against a timeout means a hung handler can't hang your deploys too; after 8 seconds you force-exit instead.
 4. **Signal handling.** `SIGTERM` (sent by orchestrators and process managers) and `SIGINT` (Ctrl+C locally) both route to the same `shutdown` function.
 5. **Crash handling is separate from shutdown.** A crash means KafkaJS itself detected a fatal error in the consumer loop. Check `payload.restart` — if KafkaJS says it won't retry, exit deliberately rather than leaving a process running with a dead consumer.
 
@@ -154,7 +155,7 @@ In the same test setup the group had 1 member while running, 1 while paused and 
 A few anti-patterns that undermine an otherwise-correct shutdown handler:
 
 - **Calling `process.exit()` before `disconnect()` resolves.** This is the single most common mistake — it defeats the entire point. If you exit synchronously in the signal handler instead of awaiting the disconnect, KafkaJS never gets the chance to finish committing the in-flight message's offset.
-- **Only handling `SIGTERM`.** Local development sends `SIGINT` (Ctrl+C), not `SIGTERM`. A handler that only listens for one will behave correctly in production but hang or force-kill during local testing, which is exactly when you want to be validating the shutdown path.
+- **Only handling `SIGTERM`.** Local development sends `SIGINT` (Ctrl+C), not `SIGTERM`. A handler that only listens for one misses `SIGINT`, which is what Ctrl+C sends locally and what PM2 sends in production.
 - **Returning early from a handler to skip work.** Returning from `eachMessage` marks the message as done. To leave a message for redelivery, throw, or don't resolve its offset in `eachBatch`.
 - **Using `eachBatch` with auto-resolve on and breaking out of the loop.** The messages you skipped are committed anyway.
 - **No timeout on the disconnect itself.** Covered above, but worth repeating: a hung handler with no timeout wrapper turns every deploy into a game of chicken with your orchestrator's `SIGKILL` grace period.
@@ -167,7 +168,7 @@ Don't just trust the code — verify it. Start your consumer, publish a message 
 kill -TERM $(pgrep -f "node consumer.js")
 ```
 
-You should see the in-flight message finish processing, then a clean "shutting down" log, then the process exit. If you're running in Docker, `docker stop` sends `SIGTERM` and waits (10 seconds by default) before `SIGKILL` — a good real-world check that your `SHUTDOWN_TIMEOUT_MS` is comfortably under that window.
+You should see the "shutting down" log, then the in-flight message finish, then the process exit. `docker stop` sends `SIGTERM` and waits 10 seconds by default before `SIGKILL`, so keep `SHUTDOWN_TIMEOUT_MS` below that. PM2 waits only [1.6 seconds by default](https://pm2.keymetrics.io/docs/usage/signals-clean-restart/), so raise `kill_timeout` there, or the drain is cut off.
 
 ## Final Thoughts
 

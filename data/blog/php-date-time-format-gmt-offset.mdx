@@ -1,8 +1,9 @@
 ---
 title: 'Formatting Dates and Times in PHP: Displaying Time as "GMT +8"'
 tags: ['php']
-summary: 'In this article, we tackled the common challenge of formatting timezones in PHP, specifically how to display them in the user-friendly "GMT +X" format. Using the powerful DateTime class, we showed how to retrieve the current time in Singapore and customize the output to strip the default offset formatting. By breaking down the steps and providing a clear code example, we highlighted the importance of effective timezone presentation for enhancing user experience in web applications. This guide equips you with the knowledge to ensure your app’s time display is both clear and recognizable, making it easier for users around the world to engage with your content.'
+summary: 'PHP formats a timezone offset as +08:00. Here is how to show it as GMT +8, including half-hour zones such as GMT +5:30.'
 date: '2024-09-24'
+lastmod: '2027-01-01'
 draft: false
 ---
 
@@ -24,47 +25,49 @@ Here’s a simple example of how to display the current time in Singapore:
 
 ```php
 $currentTime = new DateTime("now", new DateTimeZone("Asia/Singapore"));
-echo $currentTime->format('g:i:s T P');
+echo $currentTime->format('H:i:s T P');
 ```
 
 This outputs something like:
 
 ```php
-3:04:38 +08 +08:00
+15:04:38 +08 +08:00
 ```
 
 As you can see, by default, PHP shows the timezone abbreviation (e.g., +08) and the full timezone offset (e.g., +08:00), but we want it in the format GMT +8.
 
 ## How to Display Time in "GMT +X" Format
 
-To achieve the desired format, we can use DateTime but customize the output by manipulating the timezone offset. Specifically, we need to strip the :00 from the offset and append "GMT" to it.
-
-Here’s how to do it:
+`getOffset()` returns the difference from UTC in seconds, so we can build the label from numbers instead of cutting up the `+08:00` string. Removing `:00` from that string is not enough: it leaves `+08`, with the zero still there.
 
 ```php
-$currentTime = new DateTime("now", new DateTimeZone("Asia/Singapore"));
-$formattedTime = $currentTime->format('g:i:s'); // Format the time
-$gmtOffset = $currentTime->format('P'); // Get the GMT offset like +08:00
-$gmtHour = str_replace(':00', '', $gmtOffset); // Remove the :00 to get +8
+function gmtLabel(DateTime $time): string {
+  $seconds = $time->getOffset();
+  $sign = $seconds < 0 ? '-' : '+';
+  $hours = intdiv(abs($seconds), 3600);
+  $minutes = intdiv(abs($seconds) % 3600, 60);
 
-echo $formattedTime . " GMT " . $gmtHour;
+  return 'GMT ' . $sign . $hours . ($minutes ? sprintf(':%02d', $minutes) : '');
+}
+
+$currentTime = new DateTime("now", new DateTimeZone("Asia/Singapore"));
+echo $currentTime->format('H:i:s') . ' ' . gmtLabel($currentTime);
 ```
 
 Output:
 
 ```bash
-2:57:35 GMT +8
+14:57:35 GMT +8
 ```
 
-Now you have the time formatted in the "GMT +8" style!
+The same function gives `GMT +5:30` for `Asia/Kolkata`, `GMT -5` for `America/New_York` in January, and `GMT +0` for `UTC`.
 
 ## Breaking Down the Solution:
 
-1. Retrieve the current time using DateTime.
-2. Format the time to your preferred format (e.g., g:i:s for 2:57:35).
-3. Extract the timezone offset using P (which gives the full +08:00).
-4. Remove the unnecessary :00 from the offset using str_replace().
-5. Concatenate "GMT" and the simplified offset for the final result.
+1. Read the offset in seconds with `getOffset()`.
+2. Take the sign, then split the rest into hours and minutes.
+3. Add minutes only when the zone has them.
+4. Use `H:i:s` for the time. `g:i:s` is a 12-hour clock with no AM or PM.
 
 ## Why This Matters for User Experience
 
@@ -72,4 +75,4 @@ Timezone formatting might seem like a minor detail, but when users from differen
 
 ## Conclusion
 
-Working with timezones in PHP can be tricky, but with the right approach, you can customize the output to suit your needs. By using the DateTime class and some simple string manipulation, you can easily display time in a "GMT +X" format, enhancing both the clarity and usability of your application.
+Working with timezones in PHP can be tricky, but with the right approach, you can customize the output to suit your needs. By using the DateTime class and the offset in seconds, you can easily display time in a "GMT +X" format, enhancing both the clarity and usability of your application.

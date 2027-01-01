@@ -3,7 +3,7 @@ title: 'MySQL Query Optimization: Indexes, EXPLAIN, and Common Pitfalls'
 tags: ['mysql']
 summary: 'Learn how to optimize MySQL queries with indexes, composite index ordering, EXPLAIN plans, and correctly rewriting subqueries — including a common rewrite that silently returns duplicate rows.'
 date: '2024-10-02'
-lastmod: '2026-07-19'
+lastmod: '2027-01-01'
 draft: false
 ---
 
@@ -75,7 +75,7 @@ WITH summary AS (
 SELECT * FROM summary WHERE total_orders > 10;
 ```
 
-One nuance worth knowing: MySQL 8.0's optimizer will often _inline_ a non-recursive CTE that's referenced only once, treating it much like a derived table rather than materializing it separately — but a CTE referenced multiple times in the same query is typically materialized once and reused. If a CTE-heavy query is underperforming, check `EXPLAIN` for a `Materialize` step before assuming the CTE itself is the problem.
+One nuance worth knowing: MySQL 8.0's optimizer will often _inline_ a non-recursive CTE that's referenced only once, treating it much like a derived table rather than materializing it separately — but a CTE referenced multiple times in the same query is typically materialized once and reused. If a CTE-heavy query is underperforming, check `EXPLAIN FORMAT=TREE` for a `Materialize` step before assuming the CTE itself is the problem.
 
 ## Rewriting Subqueries — Carefully
 
@@ -127,9 +127,9 @@ This works, but MySQL still has to produce the duplicate rows first and then ded
 
 ### "Avoid Subqueries" Is Outdated Advice
 
-The blanket "subqueries are slow" claim is a holdover from older MySQL versions. Since MySQL 5.6, the optimizer can transform many `IN`/`EXISTS` subqueries into semi-joins — internally similar to a JOIN — when it's safe to do so, including strategies like materialization, `FirstMatch`, and `LooseScan` depending on the query shape. In practice, a properly indexed subquery on MySQL 5.6+ (and especially 8.0) often performs comparably to a JOIN.
+The blanket "subqueries are slow" claim is a holdover from older MySQL versions. Since MySQL 5.6 the optimizer can transform many `IN` subqueries into semi-joins, and [since 8.0.16 `EXISTS` subqueries too](https://dev.mysql.com/doc/refman/8.4/en/semijoins.html) — internally similar to a JOIN — when it's safe to do so, including strategies like materialization, `FirstMatch`, and `LooseScan` depending on the query shape. In practice, a properly indexed subquery on MySQL 5.6+ (and especially 8.0) often performs comparably to a JOIN.
 
-The actionable advice isn't "avoid subqueries" — it's **check `EXPLAIN`, specifically for whether the subquery shows as a separate `SUBQUERY`/`DEPENDENT SUBQUERY` (re-executed per outer row — genuinely slow) versus being folded into the main plan as a semi-join.** Don't rewrite based on a rule of thumb; rewrite based on what `EXPLAIN` actually shows you.
+The actionable advice isn't "avoid subqueries" — it's **check `EXPLAIN`, specifically for whether the subquery was folded into the main plan as a semi-join or shows as `DEPENDENT SUBQUERY`, which is re-evaluated for each different set of outer values and is the slow one. A plain `SUBQUERY` does not depend on the outer row.** Don't rewrite based on a rule of thumb; rewrite based on what `EXPLAIN` actually shows you.
 
 ## Use the Query Execution Plan (`EXPLAIN`) for Optimization
 

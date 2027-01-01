@@ -219,7 +219,7 @@ If you forget this and call `logInfo()` directly in a test with no wrapping `run
 A few things that catch people out once they start relying on this in production:
 
 - **Context doesn't cross `worker_threads` boundaries.** Each worker thread runs in its own isolate with its own event loop — `AsyncLocalStorage` state doesn't survive `postMessage`. If a worker needs the request context, pass the specific fields you need explicitly when you spawn or message it.
-- **Everything must run inside the `run()` callback.** If you kick off a "fire and forget" operation _outside_ the callback passed to `asyncLocalStorage.run()` — for example, scheduling work from a module-level event listener set up at startup — that code never had context to inherit in the first place. `getContext()` will return `undefined`, not stale data, so this fails loudly rather than silently, but it's worth knowing why.
+- **Everything must run inside the `run()` callback.** If you kick off a "fire and forget" operation _outside_ the callback passed to `asyncLocalStorage.run()` — for example, scheduling work from a module-level event listener set up at startup — that code never had context to inherit in the first place. `getContext()` returns `undefined`, not stale data. Nothing throws, so the logger above just prints `[no-context]`.
 - **It's not free, but it's cheap.** Modern Node's `AsyncLocalStorage` (backed by `async_hooks`) has measurably low overhead for typical request-handling workloads. It's not zero — avoid creating a new store per-item in a tight loop processing thousands of records — but for one store per HTTP request, the cost is negligible.
 
 ## Conclusion

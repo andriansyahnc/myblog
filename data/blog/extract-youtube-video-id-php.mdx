@@ -1,8 +1,9 @@
 ---
 title: 'How to Extract YouTube Video IDs and Create Embeddable URLs in PHP'
 tags: ['php', 'drupal']
-summary: 'In this article, we explore a PHP function that extracts YouTube video IDs from various URL formats and generates a consistent embed link. Perfect for web developers working with content management systems or custom video players, this guide ensures you can handle any YouTube URL with ease.'
+summary: 'A PHP function that reads the video ID from watch, youtu.be, embed, Shorts and live links, and builds an embed URL.'
 date: '2024-09-03'
+lastmod: '2027-01-01'
 draft: false
 ---
 
@@ -14,23 +15,39 @@ YouTube videos can be embedded in multiple ways, and the URLs can come in variou
 
 ## The PHP Function
 
-Here's the PHP function you'll use to extract the YouTube video ID from a given URL:
+Here's the PHP function. It parses the URL instead of matching one long pattern, so the order of query parameters does not matter and other hosts are rejected.
 
 ```php
 function getYouTubeVideoId($url) {
-  // Regular expression to match different YouTube URL formats, including the embed format
-  $pattern = '%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)|embed/|v/|watch\\?v=|\\?v=)|youtu\.be/|embed/)([^"&?/ ]{11})%i';
+  $parts = parse_url($url);
+  $host = preg_replace('/^(www\.|m\.|music\.)/', '', $parts['host'] ?? '');
+  $path = $parts['path'] ?? '';
+  $id = '';
 
-  // Attempt to match the pattern to the URL
-  if (preg_match($pattern, $url, $matches)) {
-    return $matches[1];
-  } else {
-    return false; // Return false if no match is found
+  if ($host === 'youtu.be') {
+    $id = ltrim($path, '/');
+  } elseif ($host === 'youtube.com' || $host === 'youtube-nocookie.com') {
+    if ($path === '/watch') {
+      parse_str($parts['query'] ?? '', $query);
+      $id = $query['v'] ?? '';
+    } elseif (preg_match('#^/(?:embed|shorts|live|v)/([^/]+)#', $path, $matches)) {
+      $id = $matches[1];
+    }
   }
+
+  return is_string($id) && preg_match('/^[A-Za-z0-9_-]{11}$/', $id) ? $id : false;
 }
 ```
 
-This function uses a regular expression to match various YouTube URL patterns. Once it finds a match, it extracts the 11-character video ID, which is then returned. If the URL does not match any recognized pattern, the function returns false.
+| URL                                                                       | Result  |
+| ------------------------------------------------------------------------- | ------- |
+| `youtube.com/watch?v=ID`, `?app=desktop&v=ID`, `m.youtube.com/watch?v=ID` | ID      |
+| `youtu.be/ID?si=...`                                                      | ID      |
+| `youtube.com/shorts/ID`, `youtube.com/live/ID`                            | ID      |
+| `youtube-nocookie.com/embed/ID`                                           | ID      |
+| `youtube.com/videos-about-cats`, another host, a bare ID                  | `false` |
+
+The URL needs its `https://` prefix: without it `parse_url` finds no host and the function returns `false`.
 
 ## Generating an Embeddable URL
 
@@ -52,8 +69,8 @@ This snippet checks if the function returns a valid video ID and then constructs
 
 - Content Management Systems: This function can be integrated into CMS platforms like Drupal to handle user-submitted YouTube URLs, ensuring consistent embedding.
 - Video Galleries: If you're building a video gallery, this function allows you to dynamically generate embed URLs from a database of YouTube links.
-- Custom Video Players: When building custom video players, extracting the video ID ensures that you can handle any YouTube URL format.
+- Custom Video Players: When building custom video players, extracting the video ID lets you handle the URL formats above.
 
 ## Conclusion
 
-Extracting YouTube video IDs is a common requirement for many web applications, and this PHP function offers a simple and reliable solution. By using this method, you can ensure that your application can handle different YouTube URL formats and generate consistent embed links.
+Extracting YouTube video IDs is a common requirement for many web applications, and this PHP function offers a simple and reliable solution. By using this method, your application can handle the URL formats listed above and generate consistent embed links.

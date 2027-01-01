@@ -1,7 +1,7 @@
 ---
 title: 'Claude CLI Best Practices for TypeScript Developers in 2026'
 date: '2026-07-20'
-tags: ['AI', 'TypeScript']
+tags: ['ai', 'typescript']
 draft: false
 summary: 'A practical guide to using the Claude CLI in TypeScript projects: agent config, MCP tool wiring, subagents, memory files, and safe automation patterns.'
 ---
@@ -16,6 +16,7 @@ Keep it short and factual:
 
 ```md
 # Project conventions
+
 - Package manager: pnpm
 - Run `pnpm exec tsc --noEmit` before considering any change done
 - Tests: vitest, colocated as `*.test.ts`
@@ -36,7 +37,7 @@ Deferred tool loading (where a server's full schema only loads when it's actuall
 
 ## Use Subagents to Protect Context, Not to Delegate Thinking
 
-Subagents are the other pattern that's genuinely changed how people use the CLI day to day. The mistake teams make early on is treating a subagent call like a magic "do this for me" button. The better mental model: a subagent is for offloading *search or verification work whose raw output you don't want cluttering your main context* — grepping a large codebase, running a broad audit, checking a PR against a checklist.
+Subagents are the other pattern that's genuinely changed how people use the CLI day to day. The mistake teams make early on is treating a subagent call like a magic "do this for me" button. The better mental model: a subagent is for offloading _search or verification work whose raw output you don't want cluttering your main context_ — grepping a large codebase, running a broad audit, checking a PR against a checklist.
 
 For a TypeScript monorepo, that looks like:
 
@@ -44,13 +45,13 @@ For a TypeScript monorepo, that looks like:
 - Using a review agent to check a diff against lint/type/test criteria and report back a short summary rather than pasting the whole diff into your main thread.
 - Avoiding subagents for anything that requires the accumulated context of the conversation so far — a fresh agent doesn't know what you've already ruled out, so tasks that depend on that history belong inline.
 
-The rule of thumb: delegate *lookups*, not *understanding*. If the task requires synthesizing what you've already learned in the session, keep it in the main thread.
+The rule of thumb: delegate _lookups_, not _understanding_. If the task requires synthesizing what you've already learned in the session, keep it in the main thread.
 
 ## Memory Files and Safe Automation
 
 The newest piece of the puzzle is persistent memory — letting the CLI carry facts about a project or a user's preferences across sessions instead of re-explaining everything each time. For TypeScript teams, this is most useful for two things: recording feedback about how you want changes made (e.g., "always run the full test suite before reporting done, not just the changed file's tests") and recording project-specific facts that don't live in the code itself (a migration deadline, a compliance constraint, which package is mid-refactor).
 
-The failure mode to avoid is treating memory as a place to cache things that are already derivable from the repository — file paths, architecture, current dependencies. Those go stale the moment the code changes, and a memory system that drifts from reality is worse than no memory at all, because it's trusted by default. Save *decisions and preferences*, not *snapshots of state*.
+The failure mode to avoid is treating memory as a place to cache things that are already derivable from the repository — file paths, architecture, current dependencies. Those go stale the moment the code changes, and a memory system that drifts from reality is worse than no memory at all, because it's trusted by default. Save _decisions and preferences_, not _snapshots of state_.
 
 For automation — scheduled or headless CLI runs against a repo — the safe pattern is narrow scope and explicit exit conditions. A headless worker should never be free to `pnpm install`, push, or merge on its own; those need a human in the loop. And it should always report a clear status at the end, distinguishing "finished" from "blocked on something outside my control," so a broken environment doesn't get mistaken for unfinished work and re-queued endlessly. That distinction matters more as more of the day-to-day TypeScript workflow — linting, dependency bumps, small refactors — gets handed to CLI agents running without anyone watching in real time.
 

@@ -56,3 +56,5 @@ The failure mode to avoid is treating memory as a place to cache things that are
 For automation — scheduled or headless CLI runs against a repo — the safe pattern is narrow scope and explicit exit conditions. A headless worker should never be free to `pnpm install`, push, or merge on its own; those need a human in the loop. And it should always report a clear status at the end, distinguishing "finished" from "blocked on something outside my control," so a broken environment doesn't get mistaken for unfinished work and re-queued endlessly. That distinction matters more as more of the day-to-day TypeScript workflow — linting, dependency bumps, small refactors — gets handed to CLI agents running without anyone watching in real time.
 
 Put together, none of this is exotic: a terse project config, deliberately scoped tools, subagents used for lookups instead of delegated judgment, and memory reserved for things that don't live in the code. It's the same discipline that makes any automation trustworthy — just applied to a tool that happens to write TypeScript for you.
+
+Related: [scheduled tasks in Claude Cowork](/blog/claude-cowork-scheduled-tasks-for-beginners).

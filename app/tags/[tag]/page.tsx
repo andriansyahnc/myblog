@@ -19,6 +19,10 @@ export async function generateMetadata(props: {
     title: tag,
     path: `/tags/${tag}`,
     description: `${siteMetadata.title} ${tag} tagged content`,
+    // a tag with one post is a thin page: keep it out of search, still follow its link
+    ...(((tagData as Record<string, number>)[tag] ?? 0) < 2 && {
+      robots: { index: false, follow: true },
+    }),
     alternates: {
       types: {
         'application/rss+xml': `${siteMetadata.siteUrl}/tags/${tag}/feed.xml`,

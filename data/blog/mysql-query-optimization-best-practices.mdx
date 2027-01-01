@@ -148,3 +148,5 @@ Beyond `type` and `possible_keys` (covered above), a few more fields are worth r
 ## Conclusion
 
 Improving your MySQL query performance comes down to a few habits: index the columns you actually filter and sort on (in the right order for composite indexes), understand how CTEs get materialized, and treat "subqueries vs. JOINs" as a semantic decision first and a performance decision second — verified with `EXPLAIN`, not folklore. Getting the rewrite wrong doesn't just cost you performance; as the example above shows, it can silently change your results.
+
+Related: [WHERE vs HAVING in MySQL](/blog/mysql-where-having-difference), and [how a colon in a SQL comment can update the wrong row in mysql2](/blog/mysql2-named-placeholders-colon-in-comment).
